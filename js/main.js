@@ -51,32 +51,55 @@
         }).catch(() => {});
     }
 
-    // Lightweight frame-time sampler: if sustained frames exceed 26ms (<38fps), engage low-power optimizations
+    // Lightweight frame-time sampler: checks the first ~180 active frames (~3s) and stops cleanly
     if (!prefersReducedMotion) {
         let slowFrames = 0;
-        let sampleCount = 0;
+        let windowSamples = 0;
+        let totalSamples = 0;
         let lastSample = performance.now();
         function sampleFrameBudget(now) {
             if (perfState.lowPower) return;
             const dt = now - lastSample;
             lastSample = now;
             if (!perfState.hidden && dt < 150) {
-                sampleCount++;
+                windowSamples++;
+                totalSamples++;
                 if (dt > 26) slowFrames++;
-                if (sampleCount >= 30) {
+                if (windowSamples >= 30) {
                     if (slowFrames >= 14) {
                         enableLowPowerMode();
                         return;
                     }
-                    sampleCount = 0;
+                    windowSamples = 0;
                     slowFrames = 0;
                 }
             }
-            if (sampleCount < 180) {
+            if (totalSamples < 180) {
                 requestAnimationFrame(sampleFrameBudget);
             }
         }
         requestAnimationFrame(sampleFrameBudget);
+    }
+
+    // Shared rAF-coalesced layout observer (replaces duplicate ResizeObservers & resize listeners)
+    const layoutListeners = new Set();
+    let layoutRafId = 0;
+    function scheduleLayoutRefresh() {
+        if (layoutRafId) return;
+        layoutRafId = requestAnimationFrame(() => {
+            layoutRafId = 0;
+            layoutListeners.forEach((cb) => cb());
+        });
+    }
+    function onLayoutChange(cb) {
+        layoutListeners.add(cb);
+    }
+    window.addEventListener('resize', scheduleLayoutRefresh, { passive: true });
+    if (typeof ResizeObserver === 'function') {
+        new ResizeObserver(scheduleLayoutRefresh).observe(document.documentElement);
+    }
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleLayoutRefresh).catch(() => {});
     }
 
     /* ==========================================================================
@@ -125,14 +148,24 @@
             plateHeight = rect.height || 1;
         };
         updatePlateRect();
-        window.addEventListener('resize', updatePlateRect, { passive: true });
+        onLayoutChange(updatePlateRect);
         if (typeof ResizeObserver === 'function') {
-            const plateRo = new ResizeObserver(updatePlateRect);
-            plateRo.observe(document.documentElement);
-            plateRo.observe(plate);
+            new ResizeObserver(updatePlateRect).observe(plate);
         }
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(updatePlateRect).catch(() => {});
+
+        let coordDirty = false;
+        let lastCoordStr = '10.7202° N, 122.5621° E · ELEV 48M';
+        function flushCoordReadout() {
+            if (!coordDirty || !coordText) return;
+            coordDirty = false;
+            const lat = (10.7202 - pointer.targetY * 0.014).toFixed(4);
+            const lon = (122.5621 + pointer.targetX * 0.014).toFixed(4);
+            const elev = Math.round(48 + Math.sin(pointer.normX * 4) * 18 + Math.cos(pointer.normY * 4) * 12);
+            const nextStr = `${lat}° N, ${lon}° E · ELEV ${elev}M`;
+            if (nextStr !== lastCoordStr) {
+                lastCoordStr = nextStr;
+                coordText.textContent = nextStr;
+            }
         }
 
         plate.addEventListener('pointermove', (e) => {
@@ -143,22 +176,18 @@
             pointer.targetX = (pointer.normX - 0.5) * 2;
             pointer.targetY = (pointer.normY - 0.5) * 2;
             pointer.active = true;
-
-            // Update simulated cartographic survey coordinates around Iloilo (10.7202 N, 122.5621 E)
-            if (coordText) {
-                const lat = (10.7202 - pointer.targetY * 0.014).toFixed(4);
-                const lon = (122.5621 + pointer.targetX * 0.014).toFixed(4);
-                const elev = Math.round(48 + Math.sin(pointer.normX * 4) * 18 + Math.cos(pointer.normY * 4) * 12);
-                coordText.textContent = `${lat}° N, ${lon}° E · ELEV ${elev}M`;
-            }
+            coordDirty = true;
+            if (prefersReducedMotion) flushCoordReadout();
         }, { passive: true });
 
         plate.addEventListener('pointerleave', () => {
             pointer.targetX = 0;
             pointer.targetY = 0;
             pointer.active = false;
-            if (coordText) {
-                coordText.textContent = '10.7202° N, 122.5621° E · ELEV 48M';
+            coordDirty = false;
+            if (coordText && lastCoordStr !== '10.7202° N, 122.5621° E · ELEV 48M') {
+                lastCoordStr = '10.7202° N, 122.5621° E · ELEV 48M';
+                coordText.textContent = lastCoordStr;
             }
         });
 
@@ -178,20 +207,21 @@
         let dpr = Math.min(window.devicePixelRatio || 1, perfState.lowPower ? 1 : 1.5);
 
         function resizeCanvas() {
+            if (usingThree) return;
             dpr = Math.min(window.devicePixelRatio || 1, perfState.lowPower ? 1 : 1.5);
             const rect = topoContainer.getBoundingClientRect();
             width = Math.max(1, rect.width);
             height = Math.max(1, rect.height);
             canvas.width = width * dpr;
             canvas.height = height * dpr;
-            if (ctx && !usingThree) {
+            if (ctx) {
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
         }
         resizeCanvas();
-        window.addEventListener('resize', resizeCanvas, { passive: true });
+        onLayoutChange(resizeCanvas);
 
-        // Simplex-style layered terrain elevation function
+        // Simplex-style layered terrain elevation (used for single-point beacon queries)
         function getElevation(gx, gz, time) {
             const wave1 = Math.sin(gx * 1.45 + time * 0.45) * Math.cos(gz * 1.25 + time * 0.35) * 22;
             const wave2 = Math.sin(gx * 2.8 - gz * 1.9 + time * 0.25) * 9;
@@ -201,20 +231,57 @@
             const dx = gx - pointer.x * 1.8;
             const dz = gz - pointer.y * 1.5;
             const distSq = dx * dx + dz * dz;
-            const cursorPeak = pointer.active ? Math.exp(-distSq * 1.6) * 26 : 0;
+            const cursorPeak = (pointer.active && distSq < 3.5) ? Math.exp(-distSq * 1.6) * 26 : 0;
 
             // Sonar pulse wave when clicked
             const elapsedPulse = time - pointer.pulseTime;
             let pulseWave = 0;
             if (elapsedPulse > 0 && elapsedPulse < 3.5) {
-                const dist = Math.sqrt(distSq);
-                const ring = Math.abs(dist - elapsedPulse * 1.6);
-                if (ring < 0.45) {
-                    pulseWave = Math.cos((ring / 0.45) * Math.PI * 0.5) * 20 * (1 - elapsedPulse / 3.5);
+                const targetR = elapsedPulse * 1.6;
+                const minR = Math.max(0, targetR - 0.45);
+                const maxR = targetR + 0.45;
+                if (distSq >= minR * minR && distSq <= maxR * maxR) {
+                    const ring = Math.abs(Math.sqrt(distSq) - targetR);
+                    if (ring < 0.45) {
+                        pulseWave = Math.cos((ring / 0.45) * Math.PI * 0.5) * 20 * (1 - elapsedPulse / 3.5);
+                    }
                 }
             }
 
             return wave1 + wave2 + ridge + cursorPeak + pulseWave;
+        }
+
+        // Precompute constant per-vertex trig tables so terrain loops run with zero sin/cos calls per vertex
+        function buildTerrainLUT(count, getX, getZ) {
+            const gxArr = new Float32Array(count);
+            const gzArr = new Float32Array(count);
+            const sinA1 = new Float32Array(count);
+            const cosA1 = new Float32Array(count);
+            const sinB1 = new Float32Array(count);
+            const cosB1 = new Float32Array(count);
+            const sinA2 = new Float32Array(count);
+            const cosA2 = new Float32Array(count);
+            const sinA3 = new Float32Array(count);
+            const cosA3 = new Float32Array(count);
+            for (let i = 0; i < count; i++) {
+                const gx = getX(i);
+                const gz = getZ(i);
+                gxArr[i] = gx;
+                gzArr[i] = gz;
+                const a1 = gx * 1.45;
+                const b1 = gz * 1.25;
+                const a2 = gx * 2.8 - gz * 1.9;
+                const a3 = (gx * gx + gz * gz) * 0.65;
+                sinA1[i] = Math.sin(a1);
+                cosA1[i] = Math.cos(a1);
+                sinB1[i] = Math.sin(b1);
+                cosB1[i] = Math.cos(b1);
+                sinA2[i] = Math.sin(a2);
+                cosA2[i] = Math.cos(a2);
+                sinA3[i] = Math.sin(a3);
+                cosA3[i] = Math.cos(a3);
+            }
+            return { gxArr, gzArr, sinA1, cosA1, sinB1, cosB1, sinA2, cosA2, sinA3, cosA3 };
         }
 
         // 3D Perspective Projection Engine (runs at 60fps with zero external dependencies)
@@ -222,6 +289,17 @@
         const rows = 22;
         const fov = 340;
         const gridCount = rows * cols;
+        const invColsMinus1 = 1 / (cols - 1);
+        const invRowsMinus1 = 1 / (rows - 1);
+        const nxBuf = new Float32Array(cols);
+        const nzBuf = new Float32Array(rows);
+        for (let c = 0; c < cols; c++) nxBuf[c] = (c * invColsMinus1 - 0.5) * 2;
+        for (let r = 0; r < rows; r++) nzBuf[r] = (r * invRowsMinus1 - 0.5) * 2;
+        const canvasLUT = buildTerrainLUT(
+            gridCount,
+            (i) => nxBuf[i % cols] * 2,
+            (i) => nzBuf[(i / cols) | 0] * 2
+        );
         const sxBuf = new Float32Array(gridCount);
         const syBuf = new Float32Array(gridCount);
         const wyBuf = new Float32Array(gridCount);
@@ -284,6 +362,7 @@
             }
             lastRenderTime = now;
             animTime = prefersReducedMotion ? 1.2 : now * 0.001;
+            flushCoordReadout();
 
             // Smooth spring interpolation for pointer
             pointer.x += (pointer.targetX - pointer.x) * 0.08;
@@ -302,72 +381,133 @@
             const spanZ = height * 1.05;
             const halfSpanX = spanX * 0.5;
             const halfSpanZ = spanZ * 0.5;
-            const invColsMinus1 = 1 / (cols - 1);
-            const invRowsMinus1 = 1 / (rows - 1);
+            const halfW = width * 0.5;
+            const baseH = height * 0.54;
+
+            // Compute frame-level trig terms once outside the vertex loop
+            const s1 = Math.sin(animTime * 0.45);
+            const c1 = Math.cos(animTime * 0.45);
+            const s2 = Math.sin(animTime * 0.35);
+            const c2 = Math.cos(animTime * 0.35);
+            const s3 = Math.sin(animTime * 0.25);
+            const c3 = Math.cos(animTime * 0.25);
+            const s4 = Math.sin(animTime * 0.4);
+            const c4 = Math.cos(animTime * 0.4);
+
+            const px = pointer.x * 1.8;
+            const pz = pointer.y * 1.5;
+            const pointerActive = pointer.active;
+            const elapsedPulse = animTime - pointer.pulseTime;
+            const hasPulse = elapsedPulse > 0 && elapsedPulse < 3.5;
+            const pulseTargetR = elapsedPulse * 1.6;
+            const pulseMinRSq = Math.max(0, pulseTargetR - 0.45) ** 2;
+            const pulseMaxRSq = (pulseTargetR + 0.45) ** 2;
+            const pulseAmp = hasPulse ? 20 * (1 - elapsedPulse / 3.5) : 0;
+            const invPulseBand = Math.PI * 0.5 / 0.45;
+
+            const { gxArr, gzArr, sinA1, cosA1, sinB1, cosB1, sinA2, cosA2, sinA3, cosA3 } = canvasLUT;
 
             for (let r = 0; r < rows; r++) {
-                const nz = (r * invRowsMinus1 - 0.5) * 2; // -1 to 1
-                const wz = nz * halfSpanZ;
+                const wz = nzBuf[r] * halfSpanZ;
                 const rowOffset = r * cols;
+                const wzSinY = wz * sinY;
+                const wzCosY = wz * cosY;
                 for (let c = 0; c < cols; c++) {
-                    const nx = (c * invColsMinus1 - 0.5) * 2; // -1 to 1
-                    const wx = nx * halfSpanX;
-                    const wy = getElevation(nx * 2, nz * 2, animTime);
-                    project3D(wx, wy, wz, cosY, sinY, cosP, sinP);
                     const idx = rowOffset + c;
-                    sxBuf[idx] = projOut.sx;
-                    syBuf[idx] = projOut.sy;
+                    const wx = nxBuf[c] * halfSpanX;
+
+                    let wy =
+                        (sinA1[idx] * c1 + cosA1[idx] * s1) * (cosB1[idx] * c2 - sinB1[idx] * s2) * 22 +
+                        (sinA2[idx] * c3 + cosA2[idx] * s3) * 9 +
+                        (cosA3[idx] * c4 + sinA3[idx] * s4) * 11;
+
+                    if (pointerActive || hasPulse) {
+                        const dx = gxArr[idx] - px;
+                        const dz = gzArr[idx] - pz;
+                        const distSq = dx * dx + dz * dz;
+                        if (pointerActive && distSq < 3.5) {
+                            wy += Math.exp(-distSq * 1.6) * 26;
+                        }
+                        if (hasPulse && distSq >= pulseMinRSq && distSq <= pulseMaxRSq) {
+                            const ring = Math.abs(Math.sqrt(distSq) - pulseTargetR);
+                            if (ring < 0.45) {
+                                wy += Math.cos(ring * invPulseBand) * pulseAmp;
+                            }
+                        }
+                    }
+
+                    const x1 = wx * cosY - wzSinY;
+                    const z1 = wzCosY + wx * sinY;
+                    const y2 = wy * cosP - z1 * sinP;
+                    const z2 = z1 * cosP + wy * sinP + 260;
+                    const scale = fov / (z2 > 60 ? z2 : 60);
+
+                    sxBuf[idx] = halfW + x1 * scale;
+                    syBuf[idx] = baseH - y2 * scale;
                     wyBuf[idx] = wy;
-                    scaleBuf[idx] = projOut.scale;
+                    scaleBuf[idx] = scale;
                 }
             }
 
-            // Draw longitudinal terrain ribs (subtle sage lines)
+            // Batched draw call 1: all longitudinal terrain ribs (subtle sage lines)
             ctx.lineWidth = 0.85;
             ctx.strokeStyle = 'rgba(72, 92, 80, 0.24)';
+            ctx.beginPath();
             for (let c = 0; c < cols; c += 2) {
-                ctx.beginPath();
-                for (let r = 0; r < rows; r++) {
+                ctx.moveTo(sxBuf[c], syBuf[c]);
+                for (let r = 1; r < rows; r++) {
                     const idx = r * cols + c;
-                    if (r === 0) ctx.moveTo(sxBuf[idx], syBuf[idx]);
-                    else ctx.lineTo(sxBuf[idx], syBuf[idx]);
+                    ctx.lineTo(sxBuf[idx], syBuf[idx]);
                 }
-                ctx.stroke();
             }
+            ctx.stroke();
 
-            // Draw latitudinal 3D topographic contour lines
+            // Batched draw call 2: all minor latitudinal contour lines
+            ctx.strokeStyle = 'rgba(25, 60, 50, 0.28)';
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
             for (let r = 0; r < rows; r++) {
-                const isMajorContour = r % 4 === 0;
+                if (r % 4 === 0) continue;
                 const rowOffset = r * cols;
-                ctx.beginPath();
-                for (let c = 0; c < cols; c++) {
+                ctx.moveTo(sxBuf[rowOffset], syBuf[rowOffset]);
+                for (let c = 1; c < cols; c++) {
                     const idx = rowOffset + c;
-                    if (c === 0) ctx.moveTo(sxBuf[idx], syBuf[idx]);
-                    else ctx.lineTo(sxBuf[idx], syBuf[idx]);
+                    ctx.lineTo(sxBuf[idx], syBuf[idx]);
                 }
-                if (isMajorContour) {
-                    ctx.strokeStyle = 'rgba(25, 60, 50, 0.52)';
-                    ctx.lineWidth = 1.35;
-                } else {
-                    ctx.strokeStyle = 'rgba(25, 60, 50, 0.28)';
-                    ctx.lineWidth = 0.9;
-                }
-                ctx.stroke();
             }
+            ctx.stroke();
 
-            // Highlight elevation peaks & survey datum vertices in safety orange (#ff713c)
+            // Batched draw call 3: all major latitudinal contour lines
+            ctx.strokeStyle = 'rgba(25, 60, 50, 0.52)';
+            ctx.lineWidth = 1.35;
+            ctx.beginPath();
+            for (let r = 0; r < rows; r += 4) {
+                const rowOffset = r * cols;
+                ctx.moveTo(sxBuf[rowOffset], syBuf[rowOffset]);
+                for (let c = 1; c < cols; c++) {
+                    const idx = rowOffset + c;
+                    ctx.lineTo(sxBuf[idx], syBuf[idx]);
+                }
+            }
+            ctx.stroke();
+
+            // Batched draw call 4: elevation peaks & survey datum vertices in safety orange (#ff713c)
             ctx.fillStyle = '#ff713c';
+            ctx.beginPath();
             for (let r = 2; r < rows - 2; r += 3) {
                 const rowOffset = r * cols;
                 for (let c = 2; c < cols - 2; c += 4) {
                     const idx = rowOffset + c;
                     if (wyBuf[idx] > 14) {
-                        ctx.beginPath();
-                        ctx.arc(sxBuf[idx], syBuf[idx], 2.1 * scaleBuf[idx], 0, Math.PI * 2);
-                        ctx.fill();
+                        const rad = 2.1 * scaleBuf[idx];
+                        const sx = sxBuf[idx];
+                        const sy = syBuf[idx];
+                        ctx.moveTo(sx + rad, sy);
+                        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
                     }
                 }
             }
+            ctx.fill();
 
             // Draw 3D interactive cursor survey beacon on the terrain surface
             if (pointer.active) {
@@ -389,9 +529,6 @@
                 ctx.lineWidth = 1.4;
                 ctx.beginPath();
                 ctx.arc(bsx, bsy, 11 * bscale, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ctx.beginPath();
                 ctx.moveTo(bsx - 16 * bscale, bsy);
                 ctx.lineTo(bsx + 16 * bscale, bsy);
                 ctx.moveTo(bsx, bsy - 16 * bscale);
@@ -410,7 +547,7 @@
             startActiveTerrainLoop();
         }
 
-        // Optional WebGL Three.js Upgrade (loads asynchronously from CDN if online)
+        // Optional WebGL Three.js Upgrade (loads asynchronously from CDN if online & hardware-accelerated)
         if (!prefersReducedMotion) {
             import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
                 .then((THREE) => {
@@ -422,7 +559,9 @@
                         canvas: webglCanvas,
                         alpha: true,
                         antialias: !perfState.lowPower,
-                        powerPreference: 'default'
+                        stencil: false,
+                        powerPreference: 'low-power',
+                        failIfMajorPerformanceCaveat: true
                     });
                     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, perfState.lowPower ? 1 : 1.5));
                     renderer.setSize(width, height);
@@ -478,7 +617,7 @@
                     topoContainer.replaceChild(webglCanvas, canvas);
                     usingThree = true;
 
-                    window.addEventListener('resize', () => {
+                    onLayoutChange(() => {
                         const rect = topoContainer.getBoundingClientRect();
                         width = Math.max(1, rect.width);
                         height = Math.max(1, rect.height);
@@ -486,14 +625,21 @@
                         camera.updateProjectionMatrix();
                         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, perfState.lowPower ? 1 : 1.5));
                         renderer.setSize(width, height);
-                    }, { passive: true });
+                    });
 
                     const posAttr = geom.attributes.position;
-                    const origCoords = new Float32Array(posAttr.count * 2);
-                    for (let i = 0; i < posAttr.count; i++) {
-                        origCoords[i * 2] = posAttr.getX(i);
-                        origCoords[i * 2 + 1] = posAttr.getZ(i);
+                    if (typeof posAttr.setUsage === 'function') {
+                        posAttr.setUsage(THREE.DynamicDrawUsage);
                     }
+                    const posArray = posAttr.array;
+                    const vertCount = posAttr.count;
+                    const inv42 = 1 / 42;
+                    const threeLUT = buildTerrainLUT(
+                        vertCount,
+                        (i) => posArray[i * 3] * inv42,
+                        (i) => posArray[i * 3 + 2] * inv42
+                    );
+                    const { gxArr, gzArr, sinA1, cosA1, sinB1, cosB1, sinA2, cosA2, sinA3, cosA3 } = threeLUT;
 
                     function animateThree(now) {
                         rafId = 0;
@@ -504,16 +650,54 @@
                             return;
                         }
                         lastRenderTime = now;
+                        flushCoordReadout();
 
                         const t = now * 0.001;
                         pointer.x += (pointer.targetX - pointer.x) * 0.07;
                         pointer.y += (pointer.targetY - pointer.y) * 0.07;
 
-                        for (let i = 0; i < posAttr.count; i++) {
-                            const x = origCoords[i * 2] / 42;
-                            const z = origCoords[i * 2 + 1] / 42;
-                            const y = getElevation(x, z, t) * 0.55;
-                            posAttr.setY(i, y);
+                        const s1 = Math.sin(t * 0.45);
+                        const c1 = Math.cos(t * 0.45);
+                        const s2 = Math.sin(t * 0.35);
+                        const c2 = Math.cos(t * 0.35);
+                        const s3 = Math.sin(t * 0.25);
+                        const c3 = Math.cos(t * 0.25);
+                        const s4 = Math.sin(t * 0.4);
+                        const c4 = Math.cos(t * 0.4);
+
+                        const px = pointer.x * 1.8;
+                        const pz = pointer.y * 1.5;
+                        const pointerActive = pointer.active;
+                        const elapsedPulse = t - pointer.pulseTime;
+                        const hasPulse = elapsedPulse > 0 && elapsedPulse < 3.5;
+                        const pulseTargetR = elapsedPulse * 1.6;
+                        const pulseMinRSq = Math.max(0, pulseTargetR - 0.45) ** 2;
+                        const pulseMaxRSq = (pulseTargetR + 0.45) ** 2;
+                        const pulseAmp = hasPulse ? 20 * (1 - elapsedPulse / 3.5) : 0;
+                        const invPulseBand = Math.PI * 0.5 / 0.45;
+
+                        for (let i = 0; i < vertCount; i++) {
+                            let y =
+                                (sinA1[i] * c1 + cosA1[i] * s1) * (cosB1[i] * c2 - sinB1[i] * s2) * 22 +
+                                (sinA2[i] * c3 + cosA2[i] * s3) * 9 +
+                                (cosA3[i] * c4 + sinA3[i] * s4) * 11;
+
+                            if (pointerActive || hasPulse) {
+                                const dx = gxArr[i] - px;
+                                const dz = gzArr[i] - pz;
+                                const distSq = dx * dx + dz * dz;
+                                if (pointerActive && distSq < 3.5) {
+                                    y += Math.exp(-distSq * 1.6) * 26;
+                                }
+                                if (hasPulse && distSq >= pulseMinRSq && distSq <= pulseMaxRSq) {
+                                    const ring = Math.abs(Math.sqrt(distSq) - pulseTargetR);
+                                    if (ring < 0.45) {
+                                        y += Math.cos(ring * invPulseBand) * pulseAmp;
+                                    }
+                                }
+                            }
+
+                            posArray[i * 3 + 1] = y * 0.55;
                         }
                         posAttr.needsUpdate = true;
 
@@ -530,7 +714,7 @@
                     startActiveTerrainLoop();
                 })
                 .catch(() => {
-                    // Offline or blocked CDN: built-in 3D projection engine continues running smoothly
+                    // Offline, blocked CDN, or software-only WebGL: built-in 3D projection engine continues running smoothly
                 });
         }
     }
@@ -548,8 +732,21 @@
         section.prepend(canvas);
 
         const ctx = canvas.getContext('2d');
+        const lines = 9;
         let w = 0;
         let h = 0;
+        let xCoords = new Float32Array(0);
+        let sin5 = new Float32Array(0);
+        let cos5 = new Float32Array(0);
+        let cos9 = new Float32Array(0);
+        let sin9 = new Float32Array(0);
+        let yBases = new Float32Array(lines);
+        const lineSin = new Float32Array(lines);
+        const lineCos = new Float32Array(lines);
+        for (let l = 0; l < lines; l++) {
+            lineSin[l] = Math.sin(l * 0.55);
+            lineCos[l] = Math.cos(l * 0.55);
+        }
 
         function resize() {
             const rect = section.getBoundingClientRect();
@@ -557,9 +754,27 @@
             h = Math.max(1, rect.height);
             canvas.width = w;
             canvas.height = h;
+            const steps = Math.floor(w / 28) + 1;
+            xCoords = new Float32Array(steps);
+            sin5 = new Float32Array(steps);
+            cos5 = new Float32Array(steps);
+            cos9 = new Float32Array(steps);
+            sin9 = new Float32Array(steps);
+            for (let s = 0; s < steps; s++) {
+                const x = s * 28;
+                const nx = x / w;
+                xCoords[s] = x;
+                sin5[s] = Math.sin(nx * 5);
+                cos5[s] = Math.cos(nx * 5);
+                cos9[s] = Math.cos(nx * 9);
+                sin9[s] = Math.sin(nx * 9);
+            }
+            for (let l = 0; l < lines; l++) {
+                yBases[l] = (h / (lines + 1)) * (l + 1);
+            }
         }
         resize();
-        window.addEventListener('resize', resize, { passive: true });
+        onLayoutChange(resize);
 
         let isVisible = false;
         let fieldRafId = 0;
@@ -601,22 +816,32 @@
             lastFieldDraw = now;
 
             const t = now * 0.0006;
+            const sinT = Math.sin(t);
+            const cosT = Math.cos(t);
+            const sinT2 = Math.sin(t * 0.8);
+            const cosT2 = Math.cos(t * 0.8);
+            const steps = xCoords.length;
+
             ctx.clearRect(0, 0, w, h);
             ctx.strokeStyle = '#b9d1bf';
             ctx.lineWidth = 1;
 
-            const lines = 9;
+            // Single batched path for all 9 waves (9x fewer Canvas 2D draw calls)
+            ctx.beginPath();
             for (let l = 0; l < lines; l++) {
-                const yBase = (h / (lines + 1)) * (l + 1);
-                ctx.beginPath();
-                for (let x = 0; x <= w; x += 28) {
-                    const nx = x / w;
-                    const offset = Math.sin(nx * 5 + t + l * 0.55) * 14 + Math.cos(nx * 9 - t * 0.8) * 6;
-                    if (x === 0) ctx.moveTo(x, yBase + offset);
-                    else ctx.lineTo(x, yBase + offset);
+                const yBase = yBases[l];
+                // sin(t + l*0.55) and cos(t + l*0.55)
+                const sTL = sinT * lineCos[l] + cosT * lineSin[l];
+                const cTL = cosT * lineCos[l] - sinT * lineSin[l];
+                for (let s = 0; s < steps; s++) {
+                    const waveA = (sin5[s] * cTL + cos5[s] * sTL) * 14;
+                    const waveB = (cos9[s] * cosT2 + sin9[s] * sinT2) * 6;
+                    const y = yBase + waveA + waveB;
+                    if (s === 0) ctx.moveTo(xCoords[s], y);
+                    else ctx.lineTo(xCoords[s], y);
                 }
-                ctx.stroke();
             }
+            ctx.stroke();
 
             if (!prefersReducedMotion && isVisible && !perfState.hidden) {
                 fieldRafId = requestAnimationFrame(drawFieldWave);
@@ -675,15 +900,11 @@
             plateHeight = pRect.height || 1;
         }
         cacheGeometry();
-        window.addEventListener('resize', cacheGeometry, { passive: true });
+        onLayoutChange(cacheGeometry);
         if (typeof ResizeObserver === 'function') {
             const geomRo = new ResizeObserver(cacheGeometry);
-            geomRo.observe(document.documentElement);
             geomRo.observe(plate);
             geomRo.observe(compass);
-        }
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(cacheGeometry).catch(() => {});
         }
 
         const compassObs = new IntersectionObserver((entries) => {
@@ -706,20 +927,36 @@
             scheduleCompass();
         }, { passive: true });
 
-        // 3D Tilt on Portrait Print when hovering over Portrait Plate
+        // 3D Tilt on Portrait Print when hovering over Portrait Plate (rAF-coalesced)
         if (print && !prefersReducedMotion) {
+            let tiltRafId = 0;
+            let pendingTiltX = 0;
+            let pendingTiltY = 0;
+            let tiltReset = false;
+
+            function flushTilt() {
+                tiltRafId = 0;
+                if (tiltReset) {
+                    print.style.transform = 'rotate(-5deg) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+                    return;
+                }
+                print.style.transform = `rotate(-5deg) rotateX(${pendingTiltX.toFixed(2)}deg) rotateY(${pendingTiltY.toFixed(2)}deg) translateZ(14px)`;
+            }
+
             plate.addEventListener('pointermove', (e) => {
                 const plateLeft = plateDocLeft - window.scrollX;
                 const plateTop = plateDocTop - window.scrollY;
                 const nx = (e.clientX - plateLeft) / plateWidth - 0.5;
                 const ny = (e.clientY - plateTop) / plateHeight - 0.5;
-                const rotX = -ny * 11;
-                const rotY = nx * 13;
-                print.style.transform = `rotate(-5deg) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(14px)`;
+                pendingTiltX = -ny * 11;
+                pendingTiltY = nx * 13;
+                tiltReset = false;
+                if (!tiltRafId) tiltRafId = requestAnimationFrame(flushTilt);
             }, { passive: true });
 
             plate.addEventListener('pointerleave', () => {
-                print.style.transform = 'rotate(-5deg) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+                tiltReset = true;
+                if (!tiltRafId) tiltRafId = requestAnimationFrame(flushTilt);
             });
         }
 
@@ -764,10 +1001,7 @@
             const updateMaxScroll = () => {
                 maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
             };
-            window.addEventListener('resize', updateMaxScroll, { passive: true });
-            if (typeof ResizeObserver === 'function') {
-                new ResizeObserver(updateMaxScroll).observe(document.documentElement);
-            }
+            onLayoutChange(updateMaxScroll);
 
             let progTicking = false;
             window.addEventListener('scroll', () => {
@@ -1205,14 +1439,43 @@
         const skewTargets = Array.from(document.querySelectorAll(
             '.hero h1, .section-title, .project h3, .field-record__hours strong, .field-record__entry h3, .research-copy h3, .study-score, .training-record__title, .training-record__date strong'
         ));
+        const visibleSkewTargets = new Set();
         let lastWrittenTransform = '';
         let scrollRafId = 0;
         let scrollActiveUntil = 0;
+        let isSkewEngaged = false;
+
+        if (typeof IntersectionObserver === 'function') {
+            const skewObs = new IntersectionObserver((entries) => {
+                for (let i = 0; i < entries.length; i++) {
+                    const entry = entries[i];
+                    const el = entry.target;
+                    if (entry.isIntersecting) {
+                        visibleSkewTargets.add(el);
+                        if (isSkewEngaged) {
+                            el.classList.add('is-skew-active');
+                            if (lastWrittenTransform) el.style.transform = lastWrittenTransform;
+                        }
+                    } else {
+                        visibleSkewTargets.delete(el);
+                        el.classList.remove('is-skew-active');
+                        if (el.style.transform) el.style.transform = '';
+                    }
+                }
+            }, { rootMargin: '140px 0px' });
+            skewTargets.forEach((el) => skewObs.observe(el));
+        } else {
+            skewTargets.forEach((el) => visibleSkewTargets.add(el));
+        }
 
         function wakeScrollLoop(durationMs = 450) {
             scrollActiveUntil = Math.max(scrollActiveUntil, performance.now() + durationMs);
             if (!scrollRafId && !perfState.hidden) {
-                root.classList.add('is-scrolling');
+                if (!isSkewEngaged) {
+                    isSkewEngaged = true;
+                    root.classList.add('is-scrolling');
+                    visibleSkewTargets.forEach((el) => el.classList.add('is-skew-active'));
+                }
                 scrollRafId = requestAnimationFrame(rafLoop);
             }
         }
@@ -1336,16 +1599,18 @@
 
             if (nextTransform !== lastWrittenTransform) {
                 lastWrittenTransform = nextTransform;
-                for (let i = 0; i < skewTargets.length; i++) {
-                    skewTargets[i].style.transform = nextTransform;
-                }
+                visibleSkewTargets.forEach((el) => {
+                    el.style.transform = nextTransform;
+                });
             }
 
             const isMoving = Math.abs(rawVelocity) > 0.02 || currentSkew !== 0 || currentShear !== 0 || currentStretch !== 1 || time < scrollActiveUntil;
             if (isMoving) {
                 scrollRafId = requestAnimationFrame(rafLoop);
-            } else {
+            } else if (isSkewEngaged) {
+                isSkewEngaged = false;
                 root.classList.remove('is-scrolling');
+                visibleSkewTargets.forEach((el) => el.classList.remove('is-skew-active'));
             }
         }
     }
@@ -1377,6 +1642,23 @@
             el.classList.add('is-magnetic');
             const childSpan = el.querySelector('span[aria-hidden="true"]');
             let elRect = null;
+            let magRafId = 0;
+            let pendingPullX = 0;
+            let pendingPullY = 0;
+            let magReset = false;
+
+            function flushMagnetic() {
+                magRafId = 0;
+                if (magReset) {
+                    el.style.transform = '';
+                    if (childSpan) childSpan.style.transform = '';
+                    return;
+                }
+                el.style.transform = `translate3d(${pendingPullX.toFixed(2)}px, ${pendingPullY.toFixed(2)}px, 0)`;
+                if (childSpan) {
+                    childSpan.style.transform = `translate3d(${(pendingPullX * 0.45).toFixed(2)}px, ${(pendingPullY * 0.45).toFixed(2)}px, 0)`;
+                }
+            }
 
             el.addEventListener('pointerenter', () => {
                 el.classList.add('is-pulling');
@@ -1392,22 +1674,17 @@
 
                 const maxPullX = Math.min(8, elRect.width * 0.12);
                 const maxPullY = Math.min(6, elRect.height * 0.22);
-                const pullX = Math.max(-maxPullX, Math.min(maxPullX, dx));
-                const pullY = Math.max(-maxPullY, Math.min(maxPullY, dy));
-
-                el.style.transform = `translate3d(${pullX.toFixed(2)}px, ${pullY.toFixed(2)}px, 0)`;
-                if (childSpan) {
-                    childSpan.style.transform = `translate3d(${(pullX * 0.45).toFixed(2)}px, ${(pullY * 0.45).toFixed(2)}px, 0)`;
-                }
+                pendingPullX = Math.max(-maxPullX, Math.min(maxPullX, dx));
+                pendingPullY = Math.max(-maxPullY, Math.min(maxPullY, dy));
+                magReset = false;
+                if (!magRafId) magRafId = requestAnimationFrame(flushMagnetic);
             }, { passive: true });
 
             el.addEventListener('pointerleave', () => {
                 el.classList.remove('is-pulling');
                 elRect = null;
-                el.style.transform = '';
-                if (childSpan) {
-                    childSpan.style.transform = '';
-                }
+                magReset = true;
+                if (!magRafId) magRafId = requestAnimationFrame(flushMagnetic);
             });
         });
 
@@ -1639,14 +1916,9 @@
                 requestAnimationFrame(updateHeaderTheme);
             }
         }, { passive: true });
-        window.addEventListener('resize', cacheHeaderZones, { passive: true });
+        onLayoutChange(cacheHeaderZones);
         if (typeof ResizeObserver === 'function') {
-            const headerRo = new ResizeObserver(cacheHeaderZones);
-            headerRo.observe(document.documentElement);
-            headerRo.observe(header);
-        }
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(cacheHeaderZones).catch(() => {});
+            new ResizeObserver(cacheHeaderZones).observe(header);
         }
     }
 
@@ -1793,6 +2065,12 @@
         document.body.appendChild(scrollbar);
 
         const rail = scrollbar.querySelector('.vernier-rail');
+        const progressEl = scrollbar.querySelector('.vernier-progress');
+        const thumbEl = scrollbar.querySelector('.vernier-thumb');
+        const thumbCoreEl = scrollbar.querySelector('.vernier-thumb-core');
+        const thumbBottomCapEl = scrollbar.querySelector('.vernier-thumb-cap--bottom');
+        const thumbReticleEl = scrollbar.querySelector('.vernier-thumb-reticle');
+        const readoutEl = scrollbar.querySelector('.vernier-readout');
         const waypointsContainer = scrollbar.querySelector('.vernier-waypoints');
         const pctEl = scrollbar.querySelector('.vernier-pct');
         const secEl = scrollbar.querySelector('.vernier-sec');
@@ -1825,12 +2103,14 @@
             });
 
             waypointsContainer.appendChild(btn);
-            return { ...sec, btn, docTop: 0, targetY: 0, ratio: 0 };
+            return { ...sec, btn, docTop: 0, targetY: 0, ratio: 0, lastOnDark: null };
         });
 
         // Layout & geometry caches
         let isEnabled = false;
         let maxScroll = 1;
+        let cachedViewH = window.innerHeight;
+        let nearEdgeThreshold = window.innerWidth - 56;
         let railTop = 85;
         let railHeight = 500;
         let baseThumbHeight = 44;
@@ -1859,6 +2139,12 @@
         let lastStretch = '';
         let lastReadoutY = '';
         let lastProgress = '';
+        let lastThumbDark = null;
+        let lastTopDark = null;
+        let lastBottomDark = null;
+        let lastRailDark = null;
+        let lastShowBadge = null;
+        let lastNearRight = false;
 
         // Pointer drag / scrub state
         let isDragging = false;
@@ -1872,6 +2158,8 @@
         function measureLayout() {
             const scrollH = document.documentElement.scrollHeight;
             const viewH = window.innerHeight;
+            cachedViewH = viewH;
+            nearEdgeThreshold = window.innerWidth - 56;
             const canScroll = scrollH > viewH + 16;
 
             const shouldEnable = desktopQuery.matches && canScroll;
@@ -1890,7 +2178,7 @@
 
             baseThumbHeight = Math.max(34, Math.min(84, Math.round((viewH / Math.max(1, scrollH)) * railHeight)));
             maxThumbY = Math.max(1, railHeight - baseThumbHeight);
-            scrollbar.style.setProperty('--thumb-height', `${baseThumbHeight}px`);
+            if (thumbEl) thumbEl.style.height = `${baseThumbHeight}px`;
 
             waypoints.forEach((wp) => {
                 const elRect = wp.el.getBoundingClientRect();
@@ -1980,25 +2268,27 @@
             const nextReadoutY = `${readoutY.toFixed(2)}px`;
             const nextProgress = ratio.toFixed(4);
 
+            // Apply transforms directly to leaf elements (avoids parent CSS-variable subtree recalculation)
             if (nextThumbY !== lastThumbY) {
                 lastThumbY = nextThumbY;
-                scrollbar.style.setProperty('--thumb-y', nextThumbY);
+                if (thumbEl) thumbEl.style.transform = `translate3d(0, ${nextThumbY}, 0)`;
             }
             if (nextExtraPx !== lastExtraPx) {
                 lastExtraPx = nextExtraPx;
-                scrollbar.style.setProperty('--thumb-extra-px', nextExtraPx);
+                if (thumbBottomCapEl) thumbBottomCapEl.style.transform = `translate3d(0, ${nextExtraPx}, 0)`;
+                if (thumbReticleEl) thumbReticleEl.style.transform = `translate3d(0, ${(extraPx * 0.5).toFixed(2)}px, 0)`;
             }
             if (nextStretch !== lastStretch) {
                 lastStretch = nextStretch;
-                scrollbar.style.setProperty('--thumb-stretch', nextStretch);
+                if (thumbCoreEl) thumbCoreEl.style.transform = `scaleY(${nextStretch})`;
             }
             if (nextReadoutY !== lastReadoutY) {
                 lastReadoutY = nextReadoutY;
-                scrollbar.style.setProperty('--readout-y', nextReadoutY);
+                if (readoutEl) readoutEl.style.translate = `0 calc(${nextReadoutY} - 50%)`;
             }
             if (nextProgress !== lastProgress) {
                 lastProgress = nextProgress;
-                scrollbar.style.setProperty('--progress-ratio', nextProgress);
+                if (progressEl) progressEl.style.transform = `scaleY(${nextProgress})`;
             }
 
             // Telemetry percentage & simulated depth/elevation readout
@@ -2018,7 +2308,7 @@
             }
 
             // Active waypoint detection based on reading line
-            const docProbeY = scrollY + window.innerHeight * 0.35;
+            const docProbeY = scrollY + cachedViewH * 0.35;
             let activeWp = waypoints[0];
             if (scrollY >= maxScroll - 24) {
                 activeWp = waypoints[waypoints.length - 1];
@@ -2038,21 +2328,42 @@
                 });
             }
 
-            // Chameleon dark-surface contrast check using cached section bounds
-            const thumbDocCenterY = scrollY + railTop + topY + renderedHeight * 0.5;
-            scrollbar.classList.toggle('is-thumb-dark', isDocYDark(thumbDocCenterY));
-            scrollbar.classList.toggle('is-top-dark', isDocYDark(scrollY + railTop - 10));
-            scrollbar.classList.toggle('is-bottom-dark', isDocYDark(scrollY + railTop + railHeight + 10));
-            scrollbar.classList.toggle('is-rail-dark', isDocYDark(scrollY + railTop + railHeight * 0.5));
+            // Chameleon dark-surface contrast check using cached section bounds (only mutate on state change)
+            const thumbDark = isDocYDark(scrollY + railTop + topY + renderedHeight * 0.5);
+            if (thumbDark !== lastThumbDark) {
+                lastThumbDark = thumbDark;
+                scrollbar.classList.toggle('is-thumb-dark', thumbDark);
+            }
+            const topDark = isDocYDark(scrollY + railTop - 10);
+            if (topDark !== lastTopDark) {
+                lastTopDark = topDark;
+                scrollbar.classList.toggle('is-top-dark', topDark);
+            }
+            const bottomDark = isDocYDark(scrollY + railTop + railHeight + 10);
+            if (bottomDark !== lastBottomDark) {
+                lastBottomDark = bottomDark;
+                scrollbar.classList.toggle('is-bottom-dark', bottomDark);
+            }
+            const railDark = isDocYDark(scrollY + railTop + railHeight * 0.5);
+            if (railDark !== lastRailDark) {
+                lastRailDark = railDark;
+                scrollbar.classList.toggle('is-rail-dark', railDark);
+            }
 
             for (let i = 0; i < waypoints.length; i++) {
                 const wp = waypoints[i];
-                const wpDocY = scrollY + railTop + 4 + wp.ratio * (railHeight - 8);
-                wp.btn.classList.toggle('is-on-dark', isDocYDark(wpDocY));
+                const onDark = isDocYDark(scrollY + railTop + 4 + wp.ratio * (railHeight - 8));
+                if (onDark !== wp.lastOnDark) {
+                    wp.lastOnDark = onDark;
+                    wp.btn.classList.toggle('is-on-dark', onDark);
+                }
             }
 
             const showBadge = isDragging || Math.abs(velocity) > 0.05 || now < scrollBadgeUntil;
-            scrollbar.classList.toggle('is-scrolling', showBadge);
+            if (showBadge !== lastShowBadge) {
+                lastShowBadge = showBadge;
+                scrollbar.classList.toggle('is-scrolling', showBadge);
+            }
 
             const needsContinue = !prefersReducedMotion && (
                 isDragging ||
@@ -2066,7 +2377,8 @@
 
             if (needsContinue) {
                 rafId = requestAnimationFrame(renderScrollbar);
-            } else {
+            } else if (lastShowBadge) {
+                lastShowBadge = false;
                 scrollbar.classList.remove('is-scrolling');
             }
         }
@@ -2080,7 +2392,10 @@
                 if (prefersReducedMotion) {
                     clearTimeout(reducedIdleTimer);
                     reducedIdleTimer = setTimeout(() => {
-                        if (!isDragging) scrollbar.classList.remove('is-scrolling');
+                        if (!isDragging) {
+                            lastShowBadge = false;
+                            scrollbar.classList.remove('is-scrolling');
+                        }
                     }, 960);
                 }
             }
@@ -2104,8 +2419,11 @@
 
         window.addEventListener('pointermove', (e) => {
             if (!isEnabled || (e.pointerType && e.pointerType !== 'mouse')) return;
-            const nearRight = e.clientX >= window.innerWidth - 56;
-            scrollbar.classList.toggle('is-near-edge', nearRight);
+            const nearRight = e.clientX >= nearEdgeThreshold;
+            if (nearRight !== lastNearRight) {
+                lastNearRight = nearRight;
+                scrollbar.classList.toggle('is-near-edge', nearRight);
+            }
         }, { passive: true });
 
         // Direct manipulation: Thumb drag & Track click-to-seek
@@ -2195,15 +2513,9 @@
             }
         };
 
-        window.addEventListener('resize', refreshLayout, { passive: true });
+        onLayoutChange(refreshLayout);
         if (typeof desktopQuery.addEventListener === 'function') {
             desktopQuery.addEventListener('change', refreshLayout);
-        }
-        if (typeof ResizeObserver === 'function') {
-            new ResizeObserver(refreshLayout).observe(document.documentElement);
-        }
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(refreshLayout).catch(() => {});
         }
 
         perfState.visibilityListeners.add((visible) => {

@@ -14,7 +14,7 @@
     transform-origin: left center;
     z-index: 10;
     pointer-events: none;
-    transition: transform 0.08s linear;
+    will-change: transform;
 }
 
 /* Header Command Trigger & Telemetry */
@@ -99,6 +99,7 @@
     perspective: 1100px;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
     overflow: hidden;
+    contain: layout paint style;
 }
 
 .portrait-plate:hover {
@@ -114,6 +115,7 @@
     z-index: 0;
     pointer-events: none;
     opacity: 0.92;
+    transform: translateZ(0);
 }
 
 /* Soften static CSS contours when 3D WebGL/Canvas topography is active */
@@ -146,8 +148,7 @@
     letter-spacing: 0.13em;
     text-transform: uppercase;
     color: var(--ink);
-    background: rgba(247, 245, 237, 0.78);
-    backdrop-filter: blur(4px);
+    background: rgba(247, 245, 237, 0.9);
     padding: 0.25rem 0.44rem;
     border: 1px solid rgba(25, 60, 50, 0.22);
     pointer-events: none;
@@ -553,6 +554,7 @@
 .field-record {
     position: relative;
     overflow: hidden;
+    contain: layout paint style;
 }
 
 .field-record-canvas {
@@ -563,6 +565,7 @@
     pointer-events: none;
     opacity: 0.22;
     z-index: 0;
+    transform: translateZ(0);
 }
 
 .field-record>.wrap {
@@ -831,19 +834,10 @@ html.lenis body {
 .study-score,
 .training-record__title,
 .training-record__date strong {
-    transform: skewY(var(--scroll-skew, 0deg)) skewX(var(--scroll-shear, 0deg)) scaleY(var(--scroll-stretch, 1));
     transform-origin: left center;
 }
 
-html.is-scrolling .hero h1,
-html.is-scrolling .section-title,
-html.is-scrolling .project h3,
-html.is-scrolling .field-record__hours strong,
-html.is-scrolling .field-record__entry h3,
-html.is-scrolling .research-copy h3,
-html.is-scrolling .study-score,
-html.is-scrolling .training-record__title,
-html.is-scrolling .training-record__date strong {
+.is-skew-active {
     will-change: transform;
 }
 
@@ -952,6 +946,7 @@ summary,
         pointer-events: none;
         z-index: 120;
         opacity: 0;
+        contain: layout style paint;
         will-change: translate, scale;
         transition: scale 0.22s cubic-bezier(0.22, 1, 0.36, 1),
             border-color 0.2s ease,
@@ -1063,7 +1058,6 @@ summary,
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.042'/%3E%3C/svg%3E");
     background-repeat: repeat;
     background-size: 180px 180px;
-    mix-blend-mode: multiply;
 }
 
 .paper-atmosphere-light {
@@ -1268,6 +1262,7 @@ html.is-low-power .cmd-palette-backdrop {
         gap: 0.35rem;
         user-select: none;
         opacity: 0.62;
+        contain: layout style;
         transition: opacity 0.28s ease, width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -1560,8 +1555,7 @@ html.is-low-power .cmd-palette-backdrop {
         z-index: 4;
         min-width: 6.25rem;
         padding: 0.38rem 0.55rem;
-        background: rgba(247, 245, 237, 0.94);
-        backdrop-filter: blur(5px);
+        background: rgba(247, 245, 237, 0.97);
         border: 1px solid var(--ink);
         border-left: 3px solid var(--orange);
         color: var(--ink);
