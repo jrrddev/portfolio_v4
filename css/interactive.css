@@ -2092,3 +2092,102 @@ html.is-low-power .vernier-scrollbar.is-thumb-dark .vernier-readout {
         transition: none !important;
     }
 }
+
+/* ==========================================================================
+   #9: Panoramic Halftone Footer Horizon with Seamless Fade Transition
+   ========================================================================== */
+.footer-horizon {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: clamp(16rem, 28vw, 27rem);
+    margin-top: clamp(-1.25rem, -1.8vw, -0.5rem);
+    overflow: hidden;
+    background: linear-gradient(
+        to bottom,
+        var(--ink) 0%,
+        #16362c 22%,
+        #0f2820 58%,
+        #091a14 100%
+    );
+    cursor: crosshair;
+    user-select: none;
+    contain: layout paint style;
+}
+
+.footer-horizon-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.25) 10%,
+        rgba(0, 0, 0, 0.85) 22%,
+        #000 34%,
+        #000 100%
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.25) 10%,
+        rgba(0, 0, 0, 0.85) 22%,
+        #000 34%,
+        #000 100%
+    );
+}
+
+.footer-horizon-veil {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            to bottom,
+            var(--ink) 0%,
+            rgba(25, 60, 50, 0.72) 10%,
+            rgba(25, 60, 50, 0.18) 23%,
+            rgba(25, 60, 50, 0) 38%,
+            rgba(6, 17, 13, 0.16) 100%
+        ),
+        radial-gradient(
+            ellipse 42% 52% at 68% 36%,
+            rgba(255, 113, 60, 0.085) 0%,
+            rgba(255, 113, 60, 0) 72%
+        );
+}
+
+.footer-horizon-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.9rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    pointer-events: none;
+    font: 700 0.58rem/1 var(--sans);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(247, 245, 237, 0.48);
+}
+
+.footer-horizon-sep {
+    color: var(--orange);
+    opacity: 0.85;
+}
+
+@media (max-width: 47rem) {
+    .footer-horizon {
+        height: clamp(12.5rem, 44vw, 17.5rem);
+        margin-top: -0.5rem;
+    }
+
+    .footer-horizon-caption {
+        bottom: 0.75rem;
+        font-size: 0.52rem;
+    }
+}

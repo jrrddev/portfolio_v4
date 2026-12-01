@@ -1,17 +1,17 @@
 /**
  * Service Worker — Offline-First & Instant Asset Cache for Jared Verana Portfolio
  */
-const CACHE_VERSION = 'jrrd-portfolio-v12';
+const CACHE_VERSION = 'jrrd-portfolio-v13';
 
 const PRECACHE_ASSETS = [
     './',
     './index.html',
     './css/style.css',
     './css/records.css',
-    './css/interactive.css?v=8',
+    './css/interactive.css?v=9',
     './css/chatbot.css?v=1',
     './js/soundpacks.js?v=8',
-    './js/main.js?v=9',
+    './js/main.js?v=10',
     './js/chatbot.js?v=1',
     './fonts/barlow-condensed-700.woff2',
     './fonts/barlow-condensed-800.woff2',
