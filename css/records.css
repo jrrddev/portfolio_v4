@@ -113,10 +113,12 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
 }
-#certificate-immersion { width: min(43rem, 73dvh, calc(100vw - 2rem)); }
+#certificate-immersion,
+#certificate-tech4isatu { width: min(43rem, 73dvh, calc(100vw - 2rem)); }
 @media (max-width: 48rem) {
   .certificate-viewer { height: min(calc(82vw + 4rem), calc(100dvh - 2rem)); }
-  #certificate-immersion { height: min(calc(142vw + 4rem), calc(100dvh - 2rem)); }
+  #certificate-immersion,
+  #certificate-tech4isatu { height: min(calc(142vw + 4rem), calc(100dvh - 2rem)); }
 }
 .certificate-viewer::backdrop { background: #10271fce; }
 .certificate-toolbar {

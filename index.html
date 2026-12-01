@@ -15,9 +15,9 @@
     <link rel="preload" as="font" href="fonts/dm-sans-variable.woff2" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/records.css">
-    <link rel="stylesheet" href="css/interactive.css?v=3">
+    <link rel="stylesheet" href="css/interactive.css?v=4">
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
-    <script src="js/main.js?v=3" defer></script>
+    <script src="js/main.js?v=4" defer></script>
 </head>
 <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -50,6 +50,7 @@
                     <p class="hero-bio">I’m Jared Daniel Verana, an IT student at Iloilo Science and Technology University. I build practical web solutions and client websites that solve real problems through clean code and thoughtful design.</p>
                     <div class="hero-actions">
                         <a class="button button-dark" href="#projects">Explore my projects <span aria-hidden="true">↓</span></a>
+                        <a class="button button-outline" href="assets/resume/Jared-Daniel-Verana-Resume.pdf" target="_blank" rel="noopener">View resume <span aria-hidden="true">↗</span></a>
                         <a class="text-link" href="mailto:jrrd.dev.projects@gmail.com">Email me <span aria-hidden="true">↗</span></a>
                     </div>
                 </div>
@@ -209,6 +210,18 @@
                     </thead>
                     <tbody>
                         <tr>
+                            <td class="training-record__date"><time datetime="2026-11-21"><strong>21</strong> Nov 2026</time></td>
+                            <th scope="row">
+                                <span class="training-record__title">Tech4ISATU Hackathon</span>
+                                <span class="training-record__subtitle">Certificate of Participation</span>
+                                <span class="training-record__organizer">Iloilo Science and Technology University, College of Computing and Informatics &amp; PSITE Western Visayas Region</span>
+                            </th>
+                            <td class="training-record__note">
+                                <p>Working under a hackathon clock forces clear priorities. Shipping a working prototype means agreeing on the core problem early and cutting everything that slows the team down.</p>
+                                <button type="button" class="record-link" popovertarget="certificate-tech4isatu" aria-label="View Tech4ISATU Hackathon certificate">View certificate <span aria-hidden="true">↗</span></button>
+                            </td>
+                        </tr>
+                        <tr>
                             <td class="training-record__date"><time datetime="2026-10-19"><strong>19</strong> Oct 2026</time></td>
                             <th scope="row">
                                 <span class="training-record__title">The Human Advantage</span>
@@ -256,7 +269,7 @@
                 <h2 class="section-title">Get in touch<span>.</span></h2>
                 <div class="contact-details">
                     <a class="footer-email" href="mailto:jrrd.dev.projects@gmail.com">jrrd.dev.projects@gmail.com <span aria-hidden="true">↗</span></a>
-                    <div class="socials"><a href="https://github.com/jrrddev">GitHub ↗</a><a href="https://www.linkedin.com/in/jrrddev/">LinkedIn ↗</a></div>
+                    <div class="socials"><a href="https://github.com/jrrddev">GitHub ↗</a><a href="https://www.linkedin.com/in/jrrddev/">LinkedIn ↗</a><a href="assets/resume/Jared-Daniel-Verana-Resume.pdf" target="_blank" rel="noopener">Resume (PDF) ↗</a></div>
                 </div>
             </div>
             <div class="colophon">
@@ -274,6 +287,13 @@
             <button class="certificate-close" type="button" popovertarget="certificate-immersion" popovertargetaction="hide" aria-label="Close certificate viewer">Close <span aria-hidden="true">×</span></button>
         </div>
         <img src="images/immersion.webp" alt="The Medical City Iloilo certificate for Jared Daniel Verana" loading="lazy" decoding="async">
+    </div>
+    <div class="certificate-viewer" id="certificate-tech4isatu" popover="auto" role="dialog" aria-labelledby="title-tech4isatu">
+        <div class="certificate-toolbar">
+            <h2 id="title-tech4isatu">Tech4ISATU Hackathon</h2>
+            <button class="certificate-close" type="button" popovertarget="certificate-tech4isatu" popovertargetaction="hide" aria-label="Close certificate viewer">Close <span aria-hidden="true">×</span></button>
+        </div>
+        <img src="images/hackathon2026tech4isatu.webp" alt="Tech4ISATU Hackathon certificate of participation for Jared Daniel Verana" loading="lazy" decoding="async">
     </div>
     <div class="certificate-viewer" id="certificate-human-advantage" popover="auto" role="dialog" aria-labelledby="title-human-advantage">
         <div class="certificate-toolbar">

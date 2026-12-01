@@ -163,7 +163,7 @@ a, summary { text-underline-offset: .23em; }
 }
 .hero-role { font-weight: 700; font-size: clamp(1.1rem, 1.55vw, 1.45rem); letter-spacing: -.035em; }
 .hero-bio { margin-top: .55rem; max-width: 46ch; color: var(--muted); font-size: 1rem; }
-.hero-actions { display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap; margin-top: 1.65rem; }
+.hero-actions { display: flex; align-items: center; gap: .95rem 1.35rem; flex-wrap: wrap; margin-top: 1.65rem; }
 .button {
     display: inline-flex; align-items: center; gap: 1.35rem; min-height: 2.9rem;
     padding: .65rem 1.15rem; text-decoration: none; font-size: .87rem; font-weight: 700;
@@ -171,6 +171,9 @@ a, summary { text-underline-offset: .23em; }
 .button-dark { color: var(--paper); background: var(--ink); }
 .button-dark span { color: var(--orange); font-size: 1.15rem; line-height: 1; }
 .button-dark:hover { background: #295b49; }
+.button-outline { color: var(--ink); background: transparent; border: 1px solid var(--ink); gap: .9rem; }
+.button-outline span { color: var(--orange); font-size: 1.15rem; line-height: 1; }
+.button-outline:hover { background: var(--ink); color: var(--paper); }
 .portrait-plate {
     position: relative; isolation: isolate; display: grid; place-items: center;
     width: 100%; max-width: 34rem; min-width: 0; aspect-ratio: 1.24;
