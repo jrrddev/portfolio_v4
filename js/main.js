@@ -15,6 +15,12 @@
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    function playSound(eventName, opts) {
+        if (window.FieldAudio && typeof window.FieldAudio.play === 'function') {
+            window.FieldAudio.play(eventName, opts);
+        }
+    }
+
     /* ==========================================================================
        0. ADAPTIVE POWER, VISIBILITY & FRAME-TIME MONITOR
        ========================================================================== */
@@ -194,6 +200,7 @@
         // Clicking compass or plate triggers a 3D topographic sonar wave
         plate.addEventListener('click', () => {
             pointer.pulseTime = performance.now() * 0.001;
+            playSound('sonar');
         });
 
         // Try upgrading to Three.js WebGL 3D Mesh if available, while running crisp 3D Canvas Engine immediately
@@ -1148,7 +1155,10 @@
             });
         }
 
+        const filterStepMap = { all: 0, HTML: 1, PHP: 2, React: 3 };
+
         function applyFilter(tag) {
+            playSound('filter', { step: filterStepMap[tag] ?? 0 });
             if (typeof document.startViewTransition === 'function' && !prefersReducedMotion) {
                 document.startViewTransition(() => updateFilterDOM(tag));
             } else {
@@ -1207,6 +1217,7 @@
                 const zoomed = viewer.classList.toggle('is-zoomed');
                 zoomBtn.setAttribute('aria-pressed', String(zoomed));
                 zoomBtn.textContent = zoomed ? 'Reset 1×' : 'Zoom +';
+                playSound('zoom', { zoomed });
             }
 
             zoomBtn.addEventListener('click', toggleZoom);
@@ -1216,7 +1227,12 @@
                 }
             });
 
-            viewer.addEventListener('toggle', () => {
+            viewer.addEventListener('toggle', (e) => {
+                if (e && e.newState === 'open') {
+                    playSound('modalOpen');
+                } else if (e && e.newState === 'closed') {
+                    playSound('modalClose');
+                }
                 viewer.classList.remove('is-zoomed');
                 zoomBtn.setAttribute('aria-pressed', 'false');
                 zoomBtn.textContent = 'Zoom +';
@@ -1259,10 +1275,159 @@
         const contactBtn = document.querySelector('.header-contact');
         if (!headerInner || !contactBtn) return;
 
-        // Wrap header contact & command trigger cleanly
+        // Wrap header audio switcher, command trigger & contact cleanly
         const actions = document.createElement('div');
         actions.className = 'header-actions';
         contactBtn.parentNode.insertBefore(actions, contactBtn);
+
+        // Soundpack Switcher & Mute Control (Header)
+        let closeAudioMenu = () => {};
+        const audioEngine = window.FieldAudio || null;
+        if (audioEngine) {
+            const audioControl = document.createElement('div');
+            audioControl.className = 'audio-control';
+
+            const muteBtn = document.createElement('button');
+            muteBtn.type = 'button';
+            muteBtn.className = 'audio-mute-btn';
+            muteBtn.innerHTML = `
+                <svg class="audio-icon audio-icon--on" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.2 6.2h2.6l3.4-2.8v9.2L4.8 9.8H2.2z"/>
+                    <path d="M10.8 5.6a3.4 3.4 0 0 1 0 4.8"/>
+                    <path d="M12.9 3.6a6 6 0 0 1 0 8.8"/>
+                </svg>
+                <svg class="audio-icon audio-icon--off" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.2 6.2h2.6l3.4-2.8v9.2L4.8 9.8H2.2z"/>
+                    <path d="M11 6l3.4 4M14.4 6L11 10"/>
+                </svg>
+            `;
+
+            const packBtn = document.createElement('button');
+            packBtn.type = 'button';
+            packBtn.className = 'audio-pack-btn';
+            packBtn.setAttribute('aria-haspopup', 'menu');
+            packBtn.setAttribute('aria-expanded', 'false');
+            packBtn.setAttribute('aria-label', 'Choose sound effect pack');
+            packBtn.innerHTML = `
+                <span class="audio-pack-dot" aria-hidden="true"></span>
+                <span class="audio-pack-label"></span>
+                <svg class="audio-caret" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3.6L5 6.6L8 3.6"/>
+                </svg>
+            `;
+
+            const menu = document.createElement('div');
+            menu.className = 'audio-menu';
+            menu.setAttribute('role', 'menu');
+            menu.setAttribute('aria-label', 'Soundpack selection');
+
+            const menuHead = document.createElement('div');
+            menuHead.className = 'audio-menu-head';
+            menuHead.innerHTML = '<span>Soundpack //</span><span class="audio-menu-status">ON</span>';
+            menu.appendChild(menuHead);
+
+            const packOptionBtns = audioEngine.packs.map((pack) => {
+                const opt = document.createElement('button');
+                opt.type = 'button';
+                opt.className = 'audio-menu-item';
+                opt.setAttribute('role', 'menuitemradio');
+                opt.dataset.packId = pack.id;
+                opt.innerHTML = `
+                    <span class="audio-menu-item-main">
+                        <span class="audio-menu-item-name">${pack.name}</span>
+                        <span class="audio-menu-item-desc">${pack.description}</span>
+                    </span>
+                    <span class="audio-menu-check" aria-hidden="true"></span>
+                `;
+                opt.addEventListener('click', () => {
+                    audioEngine.setPack(pack.id, { preview: true });
+                });
+                menu.appendChild(opt);
+                return opt;
+            });
+
+            const menuFoot = document.createElement('div');
+            menuFoot.className = 'audio-menu-foot';
+            const menuMuteToggle = document.createElement('button');
+            menuMuteToggle.type = 'button';
+            menuMuteToggle.className = 'audio-menu-mute';
+            menuMuteToggle.addEventListener('click', () => {
+                audioEngine.toggleMute();
+            });
+            menuFoot.appendChild(menuMuteToggle);
+            menu.appendChild(menuFoot);
+
+            audioControl.appendChild(muteBtn);
+            audioControl.appendChild(packBtn);
+            audioControl.appendChild(menu);
+            actions.appendChild(audioControl);
+
+            const packLabelEl = packBtn.querySelector('.audio-pack-label');
+            const menuStatusEl = menuHead.querySelector('.audio-menu-status');
+
+            function syncAudioUI() {
+                const pack = audioEngine.getPack();
+                const muted = audioEngine.isMuted();
+                audioControl.classList.toggle('is-muted', muted);
+                muteBtn.setAttribute('aria-pressed', String(muted));
+                muteBtn.setAttribute('aria-label', muted ? 'Unmute sound effects' : 'Mute sound effects');
+                muteBtn.title = muted ? 'Unmute sound effects' : 'Mute sound effects';
+                packLabelEl.textContent = pack.shortLabel;
+                packBtn.title = `Soundpack: ${pack.name}`;
+                menuStatusEl.textContent = muted ? 'MUTED' : 'ACTIVE';
+                menuMuteToggle.textContent = muted ? 'Unmute sound effects' : 'Mute sound effects';
+
+                packOptionBtns.forEach((btn) => {
+                    const active = btn.dataset.packId === pack.id;
+                    btn.classList.toggle('is-active', active);
+                    btn.setAttribute('aria-checked', String(active));
+                });
+            }
+
+            syncAudioUI();
+            audioEngine.onChange(syncAudioUI);
+
+            let isMenuOpen = false;
+            function openAudioMenu() {
+                if (isMenuOpen) return;
+                isMenuOpen = true;
+                audioControl.classList.add('is-open');
+                packBtn.setAttribute('aria-expanded', 'true');
+                playSound('modalOpen');
+            }
+
+            closeAudioMenu = (silent = false) => {
+                if (!isMenuOpen) return;
+                isMenuOpen = false;
+                audioControl.classList.remove('is-open');
+                packBtn.setAttribute('aria-expanded', 'false');
+                if (!silent) playSound('modalClose');
+            };
+
+            muteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                audioEngine.toggleMute();
+            });
+
+            packBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isMenuOpen) closeAudioMenu();
+                else openAudioMenu();
+            });
+
+            document.addEventListener('pointerdown', (e) => {
+                if (isMenuOpen && !audioControl.contains(e.target)) {
+                    closeAudioMenu();
+                }
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (isMenuOpen && e.key === 'Escape') {
+                    closeAudioMenu();
+                    packBtn.focus();
+                }
+            });
+        }
 
         const trigger = document.createElement('button');
         trigger.type = 'button';
@@ -1289,27 +1454,51 @@
 
         // Command list items
         const commands = [
-            { label: 'Go to Profile & 3D Topography', category: 'Section', action: () => location.hash = '#profile' },
-            { label: 'Go to Selected Projects', category: 'Section', action: () => location.hash = '#projects' },
-            { label: 'Go to Field Experience (80 Hours)', category: 'Section', action: () => location.hash = '#experience' },
-            { label: 'Go to Research: The iFind Study', category: 'Section', action: () => location.hash = '#research' },
-            { label: 'Go to Seminars & Trainings', category: 'Section', action: () => location.hash = '#training' },
-            { label: 'View Resume (PDF)', category: 'Credential', action: () => window.open('assets/resume/Jared-Daniel-Verana-Resume.pdf', '_blank', 'noopener') },
-            { label: 'View Certificate: The Medical City Iloilo', category: 'Credential', action: () => document.getElementById('certificate-immersion')?.showPopover() },
-            { label: 'View Certificate: Tech4ISATU Hackathon', category: 'Credential', action: () => document.getElementById('certificate-tech4isatu')?.showPopover() },
-            { label: 'View Certificate: The Human Advantage', category: 'Credential', action: () => document.getElementById('certificate-human-advantage')?.showPopover() },
-            { label: 'View Certificate: Code, Conscience, & AI', category: 'Credential', action: () => document.getElementById('certificate-ethical-ai')?.showPopover() },
-            { label: 'View Certificate: The DevOps Mindset', category: 'Credential', action: () => document.getElementById('certificate-devops')?.showPopover() },
+            { label: 'Go to Profile & 3D Topography', category: 'Section', sound: 'click', action: () => location.hash = '#profile' },
+            { label: 'Go to Selected Projects', category: 'Section', sound: 'click', action: () => location.hash = '#projects' },
+            { label: 'Go to Field Experience (80 Hours)', category: 'Section', sound: 'click', action: () => location.hash = '#experience' },
+            { label: 'Go to Research: The iFind Study', category: 'Section', sound: 'click', action: () => location.hash = '#research' },
+            { label: 'Go to Seminars & Trainings', category: 'Section', sound: 'click', action: () => location.hash = '#training' },
+            { label: 'View Resume (PDF)', category: 'Credential', sound: 'click', action: () => window.open('assets/resume/Jared-Daniel-Verana-Resume.pdf', '_blank', 'noopener') },
+            { label: 'View Certificate: The Medical City Iloilo', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-immersion')?.showPopover() },
+            { label: 'View Certificate: Tech4ISATU Hackathon', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-tech4isatu')?.showPopover() },
+            { label: 'View Certificate: The Human Advantage', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-human-advantage')?.showPopover() },
+            { label: 'View Certificate: Code, Conscience, & AI', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-ethical-ai')?.showPopover() },
+            { label: 'View Certificate: The DevOps Mindset', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-devops')?.showPopover() },
             {
                 label: 'Copy Email: jrrd.dev.projects@gmail.com',
                 category: 'Contact',
+                sound: 'success',
                 action: () => {
                     navigator.clipboard?.writeText('jrrd.dev.projects@gmail.com');
                     showToast('Copied jrrd.dev.projects@gmail.com to clipboard');
                 }
             },
-            { label: 'Open GitHub (@jrrddev)', category: 'External', action: () => window.open('https://github.com/jrrddev', '_blank', 'noopener') }
+            { label: 'Open GitHub (@jrrddev)', category: 'External', sound: 'click', action: () => window.open('https://github.com/jrrddev', '_blank', 'noopener') }
         ];
+
+        if (audioEngine) {
+            audioEngine.packs.forEach((pack) => {
+                commands.push({
+                    label: `Soundpack: ${pack.name}`,
+                    category: 'Audio',
+                    sound: 'none',
+                    action: () => {
+                        audioEngine.setPack(pack.id, { preview: true });
+                        showToast(`Soundpack set to ${pack.name}`);
+                    }
+                });
+            });
+            commands.push({
+                label: 'Toggle Sound Effects (Mute / Unmute)',
+                category: 'Audio',
+                sound: 'none',
+                action: () => {
+                    const muted = audioEngine.toggleMute();
+                    showToast(muted ? 'Sound effects muted' : `Sound effects active (${audioEngine.getPack().name})`);
+                }
+            });
+        }
 
         // Build Command Modal DOM
         const backdrop = document.createElement('div');
@@ -1321,7 +1510,7 @@
             <div class="cmd-palette">
                 <div class="cmd-header">
                     <span class="cmd-header-label">Field Index //</span>
-                    <input type="text" class="cmd-input" placeholder="Jump to section, certificate, or action..." aria-label="Search commands">
+                    <input type="text" class="cmd-input" placeholder="Jump to section, soundpack, certificate, or action..." aria-label="Search commands">
                 </div>
                 <div class="cmd-list" role="listbox"></div>
                 <div class="cmd-footer">
@@ -1337,6 +1526,14 @@
         let selectedIdx = 0;
         let filtered = commands;
 
+        function runCommand(cmd) {
+            closePalette(true);
+            if (cmd.sound && cmd.sound !== 'none') {
+                playSound(cmd.sound);
+            }
+            cmd.action();
+        }
+
         function renderList() {
             listEl.innerHTML = '';
             filtered.forEach((cmd, idx) => {
@@ -1344,25 +1541,26 @@
                 btn.type = 'button';
                 btn.className = `cmd-item ${idx === selectedIdx ? 'is-selected' : ''}`;
                 btn.innerHTML = `<span>${cmd.label}</span><span class="cmd-item-cat">${cmd.category}</span>`;
-                btn.addEventListener('click', () => {
-                    closePalette();
-                    cmd.action();
-                });
+                btn.addEventListener('click', () => runCommand(cmd));
                 listEl.appendChild(btn);
             });
         }
 
         function openPalette() {
+            closeAudioMenu(true);
             backdrop.classList.add('is-open');
             input.value = '';
             filtered = commands;
             selectedIdx = 0;
             renderList();
+            playSound('modalOpen');
             setTimeout(() => input.focus(), 20);
         }
 
-        function closePalette() {
+        function closePalette(silent = false) {
+            if (!backdrop.classList.contains('is-open')) return;
             backdrop.classList.remove('is-open');
+            if (!silent) playSound('modalClose');
         }
 
         trigger.addEventListener('click', openPalette);
@@ -1389,15 +1587,15 @@
                     e.preventDefault();
                     selectedIdx = (selectedIdx + 1) % Math.max(1, filtered.length);
                     renderList();
+                    playSound('navTick');
                 } else if (e.key === 'ArrowUp') {
                     e.preventDefault();
                     selectedIdx = (selectedIdx - 1 + Math.max(1, filtered.length)) % Math.max(1, filtered.length);
                     renderList();
+                    playSound('navTick');
                 } else if (e.key === 'Enter' && filtered[selectedIdx]) {
                     e.preventDefault();
-                    const cmd = filtered[selectedIdx];
-                    closePalette();
-                    cmd.action();
+                    runCommand(filtered[selectedIdx]);
                 }
             }
         });
@@ -1616,219 +1814,216 @@
     }
 
     /* ==========================================================================
-       9. TACTILE MICRO-INTERACTIONS (Magnetic Buttons/Links & Drafting Cursor)
+       9. TACTILE MICRO-INTERACTIONS (Magnetic Pull, Drafting Cursor & Soundscape)
        ========================================================================== */
     function initTactileMicroInteractions() {
-        if (prefersReducedMotion) return;
+        // 1. Elastic Magnetic Pull & Precision Drafting Cursor (skipped on reduced motion)
+        if (!prefersReducedMotion) {
+            const magneticSelectors = [
+                '.button',
+                '.header-contact',
+                '.brand',
+                '.cmd-trigger',
+                '.filter-btn',
+                '.project-link',
+                '.text-link',
+                '.record-link',
+                '.certificate-close',
+                '.cert-zoom-btn',
+                '.socials a',
+                '.colophon a[href="#top"]'
+            ].join(', ');
 
-        // 1. Elastic Magnetic Pull on Interactive Buttons & Links
-        const magneticSelectors = [
-            '.button',
-            '.header-contact',
-            '.brand',
-            '.cmd-trigger',
-            '.filter-btn',
-            '.project-link',
-            '.text-link',
-            '.record-link',
-            '.certificate-close',
-            '.cert-zoom-btn',
-            '.socials a',
-            '.colophon a[href="#top"]'
-        ].join(', ');
+            const magneticElements = document.querySelectorAll(magneticSelectors);
+            magneticElements.forEach((el) => {
+                el.classList.add('is-magnetic');
+                const childSpan = el.querySelector('span[aria-hidden="true"]');
+                let elRect = null;
+                let magRafId = 0;
+                let pendingPullX = 0;
+                let pendingPullY = 0;
+                let magReset = false;
 
-        const magneticElements = document.querySelectorAll(magneticSelectors);
-        magneticElements.forEach((el) => {
-            el.classList.add('is-magnetic');
-            const childSpan = el.querySelector('span[aria-hidden="true"]');
-            let elRect = null;
-            let magRafId = 0;
-            let pendingPullX = 0;
-            let pendingPullY = 0;
-            let magReset = false;
-
-            function flushMagnetic() {
-                magRafId = 0;
-                if (magReset) {
-                    el.style.transform = '';
-                    if (childSpan) childSpan.style.transform = '';
-                    return;
-                }
-                el.style.transform = `translate3d(${pendingPullX.toFixed(2)}px, ${pendingPullY.toFixed(2)}px, 0)`;
-                if (childSpan) {
-                    childSpan.style.transform = `translate3d(${(pendingPullX * 0.45).toFixed(2)}px, ${(pendingPullY * 0.45).toFixed(2)}px, 0)`;
-                }
-            }
-
-            el.addEventListener('pointerenter', () => {
-                el.classList.add('is-pulling');
-                elRect = el.getBoundingClientRect();
-            });
-
-            el.addEventListener('pointermove', (e) => {
-                if (!elRect) elRect = el.getBoundingClientRect();
-                const cx = elRect.left + elRect.width * 0.5;
-                const cy = elRect.top + elRect.height * 0.5;
-                const dx = (e.clientX - cx) * 0.24;
-                const dy = (e.clientY - cy) * 0.32;
-
-                const maxPullX = Math.min(8, elRect.width * 0.12);
-                const maxPullY = Math.min(6, elRect.height * 0.22);
-                pendingPullX = Math.max(-maxPullX, Math.min(maxPullX, dx));
-                pendingPullY = Math.max(-maxPullY, Math.min(maxPullY, dy));
-                magReset = false;
-                if (!magRafId) magRafId = requestAnimationFrame(flushMagnetic);
-            }, { passive: true });
-
-            el.addEventListener('pointerleave', () => {
-                el.classList.remove('is-pulling');
-                elRect = null;
-                magReset = true;
-                if (!magRafId) magRafId = requestAnimationFrame(flushMagnetic);
-            });
-        });
-
-        // 2. Precision Drafting Crosshair Cursor Follower (Desktop Fine Pointer)
-        if (window.matchMedia('(pointer: fine)').matches) {
-            const cursor = document.createElement('div');
-            cursor.className = 'drafting-cursor';
-            cursor.setAttribute('aria-hidden', 'true');
-            document.body.appendChild(cursor);
-
-            let mouseX = -100;
-            let mouseY = -100;
-            let curX = -100;
-            let curY = -100;
-            let active = false;
-            let cursorRafId = 0;
-
-            const interactiveHoverSelector = 'a, button, summary, input, .tags li, .compass, .vernier-rail, .vernier-waypoint';
-            let lastHoverTarget = null;
-            let lastHoverResult = false;
-
-            function wakeCursor() {
-                if (active && !cursorRafId && !perfState.hidden) {
-                    cursorRafId = requestAnimationFrame(updateCursor);
-                }
-            }
-
-            window.addEventListener('pointermove', (e) => {
-                mouseX = e.clientX;
-                mouseY = e.clientY;
-                if (!active) {
-                    active = true;
-                    curX = mouseX;
-                    curY = mouseY;
-                    cursor.style.translate = `${curX.toFixed(2)}px ${curY.toFixed(2)}px`;
-                    cursor.classList.add('is-active');
-                }
-                if (e.target !== lastHoverTarget) {
-                    lastHoverTarget = e.target;
-                    const nextHover = Boolean(e.target && e.target.closest && e.target.closest(interactiveHoverSelector));
-                    if (nextHover !== lastHoverResult) {
-                        lastHoverResult = nextHover;
-                        cursor.classList.toggle('is-hovering', nextHover);
+                function flushMagnetic() {
+                    magRafId = 0;
+                    if (magReset) {
+                        el.style.transform = '';
+                        if (childSpan) childSpan.style.transform = '';
+                        return;
+                    }
+                    el.style.transform = `translate3d(${pendingPullX.toFixed(2)}px, ${pendingPullY.toFixed(2)}px, 0)`;
+                    if (childSpan) {
+                        childSpan.style.transform = `translate3d(${(pendingPullX * 0.45).toFixed(2)}px, ${(pendingPullY * 0.45).toFixed(2)}px, 0)`;
                     }
                 }
-                wakeCursor();
-            }, { passive: true });
 
-            window.addEventListener('pointerdown', () => {
-                cursor.classList.add('is-pressed');
-            }, { passive: true });
+                el.addEventListener('pointerenter', () => {
+                    el.classList.add('is-pulling');
+                    elRect = el.getBoundingClientRect();
+                });
 
-            window.addEventListener('pointerup', () => {
-                cursor.classList.remove('is-pressed');
-            }, { passive: true });
+                el.addEventListener('pointermove', (e) => {
+                    if (!elRect) elRect = el.getBoundingClientRect();
+                    const cx = elRect.left + elRect.width * 0.5;
+                    const cy = elRect.top + elRect.height * 0.5;
+                    const dx = (e.clientX - cx) * 0.24;
+                    const dy = (e.clientY - cy) * 0.32;
 
-            document.addEventListener('mouseleave', () => {
-                cursor.classList.remove('is-active');
-                active = false;
+                    const maxPullX = Math.min(8, elRect.width * 0.12);
+                    const maxPullY = Math.min(6, elRect.height * 0.22);
+                    pendingPullX = Math.max(-maxPullX, Math.min(maxPullX, dx));
+                    pendingPullY = Math.max(-maxPullY, Math.min(maxPullY, dy));
+                    magReset = false;
+                    if (!magRafId) magRafId = requestAnimationFrame(flushMagnetic);
+                }, { passive: true });
+
+                el.addEventListener('pointerleave', () => {
+                    el.classList.remove('is-pulling');
+                    elRect = null;
+                    magReset = true;
+                    if (!magRafId) magRafId = requestAnimationFrame(flushMagnetic);
+                });
             });
 
-            function updateCursor() {
-                cursorRafId = 0;
-                if (!active || perfState.hidden) return;
-                curX += (mouseX - curX) * 0.22;
-                curY += (mouseY - curY) * 0.22;
-                cursor.style.translate = `${curX.toFixed(2)}px ${curY.toFixed(2)}px`;
+            // 2. Precision Drafting Crosshair Cursor Follower (Desktop Fine Pointer)
+            if (window.matchMedia('(pointer: fine)').matches) {
+                const cursor = document.createElement('div');
+                cursor.className = 'drafting-cursor';
+                cursor.setAttribute('aria-hidden', 'true');
+                document.body.appendChild(cursor);
 
-                if (Math.abs(mouseX - curX) > 0.1 || Math.abs(mouseY - curY) > 0.1) {
-                    cursorRafId = requestAnimationFrame(updateCursor);
+                let mouseX = -100;
+                let mouseY = -100;
+                let curX = -100;
+                let curY = -100;
+                let active = false;
+                let cursorRafId = 0;
+
+                const interactiveHoverSelector = 'a, button, summary, input, .tags li, .compass, .vernier-rail, .vernier-waypoint';
+                let lastHoverTarget = null;
+                let lastHoverResult = false;
+
+                function wakeCursor() {
+                    if (active && !cursorRafId && !perfState.hidden) {
+                        cursorRafId = requestAnimationFrame(updateCursor);
+                    }
+                }
+
+                window.addEventListener('pointermove', (e) => {
+                    mouseX = e.clientX;
+                    mouseY = e.clientY;
+                    if (!active) {
+                        active = true;
+                        curX = mouseX;
+                        curY = mouseY;
+                        cursor.style.translate = `${curX.toFixed(2)}px ${curY.toFixed(2)}px`;
+                        cursor.classList.add('is-active');
+                    }
+                    if (e.target !== lastHoverTarget) {
+                        lastHoverTarget = e.target;
+                        const nextHover = Boolean(e.target && e.target.closest && e.target.closest(interactiveHoverSelector));
+                        if (nextHover !== lastHoverResult) {
+                            lastHoverResult = nextHover;
+                            cursor.classList.toggle('is-hovering', nextHover);
+                        }
+                    }
+                    wakeCursor();
+                }, { passive: true });
+
+                window.addEventListener('pointerdown', () => {
+                    cursor.classList.add('is-pressed');
+                }, { passive: true });
+
+                window.addEventListener('pointerup', () => {
+                    cursor.classList.remove('is-pressed');
+                }, { passive: true });
+
+                document.addEventListener('mouseleave', () => {
+                    cursor.classList.remove('is-active');
+                    active = false;
+                });
+
+                function updateCursor() {
+                    cursorRafId = 0;
+                    if (!active || perfState.hidden) return;
+                    curX += (mouseX - curX) * 0.22;
+                    curY += (mouseY - curY) * 0.22;
+                    cursor.style.translate = `${curX.toFixed(2)}px ${curY.toFixed(2)}px`;
+
+                    if (Math.abs(mouseX - curX) > 0.1 || Math.abs(mouseY - curY) > 0.1) {
+                        cursorRafId = requestAnimationFrame(updateCursor);
+                    }
                 }
             }
         }
 
-        // 3. Cartographic Survey Sonar Tap / Click Ripple + Tactile Audio Synthesis
-        let audioCtx = null;
-        function playTapSound(isInteractive) {
-            try {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) return;
-                if (!audioCtx) {
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-
-                const now = audioCtx.currentTime;
-                // Loud, punchy dual-oscillator click/blip for clear speaker output
-                const osc = audioCtx.createOscillator();
-                const subOsc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-
-                osc.type = 'square';
-                subOsc.type = 'triangle';
-
-                const startFreq = isInteractive ? 920 : 640;
-                const endFreq = isInteractive ? 260 : 180;
-                const duration = isInteractive ? 0.085 : 0.07;
-                const peakGain = isInteractive ? 0.9 : 0.65;
-
-                osc.frequency.setValueAtTime(startFreq, now);
-                osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
-
-                subOsc.frequency.setValueAtTime(startFreq * 0.5, now);
-                subOsc.frequency.exponentialRampToValueAtTime(endFreq * 0.5, now + duration);
-
-                gain.gain.setValueAtTime(peakGain, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-                osc.connect(gain);
-                subOsc.connect(gain);
-                gain.connect(audioCtx.destination);
-
-                osc.start(now);
-                subOsc.start(now);
-                osc.stop(now + duration);
-                subOsc.stop(now + duration);
-            } catch (_) {
-                // Ignore if audio is blocked by browser autoplay policy
-            }
-        }
-
+        // 3. Multi-Soundpack Tactile Soundscape & Cartographic Click Ripple
         const tapInteractiveSelector = 'a, button, summary, input, .tags li, .compass, .portrait-plate';
+        const bespokeSoundSelector = [
+            '.portrait-plate',
+            '.compass',
+            '.filter-btn',
+            '.tags li',
+            '[popovertarget^="certificate-"]',
+            '.certificate-close',
+            '.cert-zoom-btn',
+            '.cert-stage',
+            '.cmd-trigger',
+            '.cmd-item',
+            '.audio-control',
+            '.audio-menu',
+            '.vernier-waypoint',
+            '.vernier-rail'
+        ].join(', ');
 
         window.addEventListener('pointerdown', (e) => {
             if (e.button !== undefined && e.button !== 0) return;
 
-            const isInteractive = Boolean(e.target && e.target.closest && e.target.closest(tapInteractiveSelector));
+            const target = e.target;
+            const isInteractive = Boolean(target && target.closest && target.closest(tapInteractiveSelector));
+            const hasBespokeSound = Boolean(target && target.closest && target.closest(bespokeSoundSelector));
             const isMobileOrTouch = e.pointerType === 'touch' || window.matchMedia('(max-width: 47rem), (pointer: coarse)').matches;
 
             // On mobile / touchscreens, ignore normal background touches (like scrolling)
             if (isMobileOrTouch && !isInteractive) return;
 
-            playTapSound(isInteractive);
+            if (!hasBespokeSound) {
+                playSound(isInteractive ? 'click' : 'tap');
+            }
 
-            const ripple = document.createElement('span');
-            ripple.className = 'tap-ripple';
-            ripple.setAttribute('aria-hidden', 'true');
-            ripple.style.left = `${e.clientX}px`;
-            ripple.style.top = `${e.clientY}px`;
-            document.body.appendChild(ripple);
-            ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+            if (!prefersReducedMotion) {
+                const ripple = document.createElement('span');
+                ripple.className = 'tap-ripple';
+                ripple.setAttribute('aria-hidden', 'true');
+                ripple.style.left = `${e.clientX}px`;
+                ripple.style.top = `${e.clientY}px`;
+                document.body.appendChild(ripple);
+                ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+            }
         }, { passive: true });
+
+        // Subtle desktop hover micro-detents on interactive elements (plays only after first user gesture)
+        if (window.matchMedia('(pointer: fine)').matches) {
+            const hoverDetentSelector = 'a, button, summary, .tags li, .vernier-waypoint';
+            let lastHoveredControl = null;
+
+            document.addEventListener('pointerover', (e) => {
+                if (e.pointerType && e.pointerType !== 'mouse') return;
+                const el = e.target && e.target.closest ? e.target.closest(hoverDetentSelector) : null;
+                if (el && el !== lastHoveredControl) {
+                    lastHoveredControl = el;
+                    playSound('hover');
+                }
+            }, { passive: true });
+
+            document.addEventListener('pointerout', (e) => {
+                if (!lastHoveredControl) return;
+                const nextEl = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(hoverDetentSelector) : null;
+                if (nextEl !== lastHoveredControl) {
+                    lastHoveredControl = null;
+                }
+            }, { passive: true });
+        }
     }
 
     /* ==========================================================================
@@ -2096,6 +2291,7 @@
             });
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                playSound('navTick');
                 const target = sec.scrollTarget === 0 ? 0 : sec.el;
                 const offset = sec.scrollTarget === 0 ? 0 : -74;
                 scrollBridge.scrollTo(target, { offset, duration: 1.05 });
@@ -2430,6 +2626,7 @@
         rail.addEventListener('pointerdown', (e) => {
             if (!isEnabled || e.button !== 0) return;
             if (e.target && e.target.closest && e.target.closest('.vernier-waypoint')) return;
+            playSound('navTick');
 
             const pointerY = e.clientY - railTop;
             activePointerId = e.pointerId;

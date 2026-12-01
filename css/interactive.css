@@ -54,6 +54,217 @@
     border-radius: 2px;
 }
 
+/* Header Soundpack Switcher & Mute Control */
+.audio-control {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--rule);
+    background: #f0ede2;
+    color: var(--ink);
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.audio-mute-btn,
+.audio-pack-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: 700 0.7rem/1 var(--sans);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.audio-mute-btn {
+    padding: 0.4rem 0.5rem;
+    border-right: 1px solid var(--rule);
+}
+
+.audio-pack-btn {
+    gap: 0.38rem;
+    padding: 0.4rem 0.58rem;
+    white-space: nowrap;
+}
+
+.audio-mute-btn:hover,
+.audio-mute-btn:focus-visible,
+.audio-pack-btn:hover,
+.audio-pack-btn:focus-visible,
+.audio-control.is-open .audio-pack-btn {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.audio-icon--off {
+    display: none;
+}
+
+.audio-control.is-muted .audio-icon--on {
+    display: none;
+}
+
+.audio-control.is-muted .audio-icon--off {
+    display: block;
+    opacity: 0.65;
+}
+
+.audio-pack-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.audio-control.is-muted .audio-pack-dot {
+    background: var(--muted);
+    opacity: 0.5;
+}
+
+.audio-caret {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.audio-control.is-open .audio-caret {
+    transform: rotate(180deg);
+}
+
+.audio-menu {
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    right: 0;
+    width: 17.5rem;
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-left: 4px solid var(--orange);
+    box-shadow: 6px 8px 0 rgba(25, 60, 50, 0.22);
+    z-index: 95;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-6px) scale(0.98);
+    transform-origin: top right;
+    transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.audio-control.is-open .audio-menu {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+
+.audio-menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 0.78rem;
+    background: #f0ede2;
+    border-bottom: 1px solid var(--rule);
+    font: 700 0.62rem/1 var(--sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.audio-menu-status {
+    color: var(--orange);
+}
+
+.audio-control.is-muted .audio-menu-status {
+    color: var(--muted);
+}
+
+.audio-menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0.78rem;
+    border: 0;
+    border-bottom: 1px solid rgba(181, 187, 174, 0.45);
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.audio-menu-item:hover,
+.audio-menu-item:focus-visible {
+    background: #ece8db;
+}
+
+.audio-menu-item.is-active {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.audio-menu-item-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    min-width: 0;
+}
+
+.audio-menu-item-name {
+    font: 700 0.82rem/1.2 var(--sans);
+}
+
+.audio-menu-item-desc {
+    font: 500 0.69rem/1.3 var(--sans);
+    color: var(--muted);
+}
+
+.audio-menu-item.is-active .audio-menu-item-desc {
+    color: #c5d6c9;
+}
+
+.audio-menu-check {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--rule);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.audio-menu-item.is-active .audio-menu-check {
+    background: var(--orange);
+    border-color: var(--orange);
+}
+
+.audio-menu-foot {
+    padding: 0.42rem 0.55rem;
+    background: #f0ede2;
+}
+
+.audio-menu-mute {
+    width: 100%;
+    padding: 0.42rem 0.5rem;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    font: 700 0.68rem/1 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.audio-menu-mute:hover,
+.audio-menu-mute:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+}
+
 /* Whole-Hero Orbital Tech Stage & Glowing Rainbow Comets Canvas */
 .hero-stage {
     position: relative;
@@ -1139,6 +1350,30 @@ summary,
     border-color: var(--orange);
 }
 
+.site-header.is-dark-surface .audio-control {
+    background-color: #21493d;
+    color: var(--paper);
+    border-color: #5b796b;
+}
+
+.site-header.is-dark-surface .audio-mute-btn {
+    border-right-color: #5b796b;
+}
+
+.site-header.is-dark-surface .audio-mute-btn:hover,
+.site-header.is-dark-surface .audio-mute-btn:focus-visible,
+.site-header.is-dark-surface .audio-pack-btn:hover,
+.site-header.is-dark-surface .audio-pack-btn:focus-visible,
+.site-header.is-dark-surface .audio-control.is-open .audio-pack-btn {
+    background-color: var(--orange);
+    color: var(--ink);
+}
+
+.site-header.is-dark-surface .audio-control.is-open .audio-pack-dot,
+.site-header.is-dark-surface .audio-pack-btn:hover .audio-pack-dot {
+    background-color: var(--ink);
+}
+
 .site-header.is-dark-surface .header-contact {
     border-color: #8ca699;
     color: var(--paper);
@@ -1156,12 +1391,25 @@ summary,
         grid-column: 2;
         grid-row: 1;
         justify-self: end;
+        gap: 0.45rem;
     }
 
     .cmd-trigger {
         display: none;
     }
 
+    .audio-pack-label {
+        display: none;
+    }
+
+    .audio-pack-btn {
+        padding: 0.4rem 0.46rem;
+    }
+
+    .audio-menu {
+        right: -2.4rem;
+        width: min(17rem, calc(100vw - 1.5rem));
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
