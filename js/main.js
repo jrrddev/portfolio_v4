@@ -1766,6 +1766,12 @@
         let lastTime = performance.now();
         let rawVelocity = 0;
 
+        // Virtual monotonic clock for Lenis so waking the idle RAF loop after a pause
+        // never feeds Lenis a multi-second deltaTime spike (which snaps the first wheel notch)
+        let lastRafTime = 0;
+        let lenisClock = 1000;
+        let frameStepMs = 16.667;
+
         // Spring physics state for typography skew & optical stretch
         let currentSkew = 0;
         let skewVelocity = 0;
@@ -1829,6 +1835,8 @@
                 wheelMultiplier: 1.0,
                 touchMultiplier: 1.5
             });
+            // Seed Lenis's internal timestamp to match our virtual clock
+            lenisInstance.raf(lenisClock);
 
             scrollBridge.scrollTo = (target, options = {}) => {
                 if (!lenisInstance) return;
@@ -1896,13 +1904,34 @@
             lastTime = now;
         }, { passive: true });
 
+        perfState.visibilityListeners.add((visible) => {
+            lastRafTime = 0;
+            if (visible && (isSkewEngaged || (lenisInstance && lenisInstance.isScrolling))) {
+                wakeScrollLoop(300);
+            }
+        });
+
         // Spring-damped RAF loop for Scroll-Velocity Typography Skew & Lenis tick (sleeps when settled)
         function rafLoop(time) {
             scrollRafId = 0;
-            if (perfState.hidden) return;
+            if (perfState.hidden) {
+                lastRafTime = 0;
+                return;
+            }
+
+            let dt = frameStepMs;
+            if (lastRafTime > 0) {
+                const rawDt = time - lastRafTime;
+                dt = Math.min(Math.max(rawDt, 0), 50);
+                if (rawDt >= 4 && rawDt <= 25) {
+                    frameStepMs += (rawDt - frameStepMs) * 0.2;
+                }
+            }
+            lastRafTime = time;
 
             if (lenisInstance) {
-                lenisInstance.raf(time);
+                lenisClock += dt;
+                lenisInstance.raf(lenisClock);
                 rawVelocity = lenisInstance.velocity || 0;
             } else {
                 rawVelocity *= 0.86;
@@ -1940,13 +1969,21 @@
                 });
             }
 
-            const isMoving = Math.abs(rawVelocity) > 0.02 || currentSkew !== 0 || currentShear !== 0 || currentStretch !== 1 || time < scrollActiveUntil;
+            const lenisPending = Boolean(
+                lenisInstance &&
+                lenisInstance.animate &&
+                lenisInstance.animate.isRunning
+            );
+            const isMoving = lenisPending || Math.abs(rawVelocity) > 0.02 || currentSkew !== 0 || currentShear !== 0 || currentStretch !== 1 || time < scrollActiveUntil;
             if (isMoving) {
                 scrollRafId = requestAnimationFrame(rafLoop);
-            } else if (isSkewEngaged) {
-                isSkewEngaged = false;
-                root.classList.remove('is-scrolling');
-                visibleSkewTargets.forEach((el) => el.classList.remove('is-skew-active'));
+            } else {
+                lastRafTime = 0;
+                if (isSkewEngaged) {
+                    isSkewEngaged = false;
+                    root.classList.remove('is-scrolling');
+                    visibleSkewTargets.forEach((el) => el.classList.remove('is-skew-active'));
+                }
             }
         }
     }
