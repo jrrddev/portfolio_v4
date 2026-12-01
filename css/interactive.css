@@ -751,8 +751,76 @@
     box-shadow: 6px 8px 0 rgba(25, 60, 50, 0.1);
 }
 
-.project.is-filtered-out {
+.project.is-filtered-out,
+.project.is-collapsed-item,
+.training-record tbody tr.is-collapsed-item {
     display: none;
+}
+
+/* Inline Expand / Collapse Footer Bar (Projects & Training) */
+.section-expand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.75rem;
+    padding-top: 1.15rem;
+    border-top: 1px dashed var(--rule);
+}
+
+.training-record .section-expand {
+    margin-top: 1.35rem;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.section-expand.is-hidden {
+    display: none;
+}
+
+.section-expand__meta {
+    font: 700 0.68rem/1.4 var(--sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.section-expand__meta strong {
+    color: var(--ink);
+}
+
+.section-expand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 1.05rem;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: 700 0.78rem/1 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.section-expand-btn [aria-hidden="true"] {
+    color: var(--orange);
+    font-size: 1.15em;
+    line-height: 1;
+    transition: rotate 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.section-expand-btn:hover,
+.section-expand-btn:focus-visible {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.section-expand-btn[aria-expanded="true"] [aria-hidden="true"] {
+    rotate: 180deg;
 }
 
 .tags li {

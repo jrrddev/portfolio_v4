@@ -1154,28 +1154,74 @@
             return group.some((token) => lower === token || lower.includes(token));
         }
 
+        const INITIAL_VISIBLE = 6;
+        let currentFilter = 'all';
+        let isExpanded = projects.length <= INITIAL_VISIBLE;
+
+        let expandBar = null;
+        let expandMeta = null;
+        let expandBtn = null;
+        if (projects.length > INITIAL_VISIBLE) {
+            expandBar = document.createElement('div');
+            expandBar.className = 'section-expand';
+            expandBar.innerHTML = `
+                <p class="section-expand__meta">Showing <strong>${INITIAL_VISIBLE}</strong> of <strong>${projects.length}</strong> projects</p>
+                <button type="button" class="section-expand-btn" aria-expanded="false">
+                    <span class="section-expand-label">Show all ${projects.length} projects</span>
+                    <span aria-hidden="true">↓</span>
+                </button>
+            `;
+            projectGrid.insertAdjacentElement('afterend', expandBar);
+            expandMeta = expandBar.querySelector('.section-expand__meta');
+            expandBtn = expandBar.querySelector('.section-expand-btn');
+        }
+
+        function syncExpandBar() {
+            if (!expandBar || !expandBtn || !expandMeta) return;
+            expandBar.classList.toggle('is-hidden', currentFilter !== 'all');
+            expandBtn.setAttribute('aria-expanded', String(isExpanded));
+            const labelEl = expandBtn.querySelector('.section-expand-label');
+            if (labelEl) {
+                labelEl.textContent = isExpanded ? 'Show fewer projects' : `Show all ${projects.length} projects`;
+            }
+            expandMeta.innerHTML = isExpanded
+                ? `Showing all <strong>${projects.length}</strong> projects`
+                : `Showing <strong>${INITIAL_VISIBLE}</strong> of <strong>${projects.length}</strong> projects`;
+        }
+
         function updateFilterDOM(tag) {
+            currentFilter = tag;
             filterBtns.forEach((btn) => {
                 btn.classList.toggle('is-active', btn.dataset.filter === tag);
             });
 
-            projects.forEach((card) => {
+            projects.forEach((card, idx) => {
                 const cardTags = Array.from(card.querySelectorAll('.tags li')).map((li) => li.textContent.trim());
                 const matches = tag === 'all' || cardTags.some((t) => tagMatchesFilter(t, tag));
+                const collapsed = tag === 'all' && !isExpanded && idx >= INITIAL_VISIBLE;
                 card.classList.toggle('is-filtered-out', !matches);
+                card.classList.toggle('is-collapsed-item', collapsed);
+
+                if (matches && !collapsed) {
+                    card.classList.add('is-visible');
+                }
 
                 card.querySelectorAll('.tags li').forEach((li) => {
                     li.classList.toggle('is-highlighted', tag !== 'all' && tagMatchesFilter(li.textContent.trim(), tag));
                 });
             });
+
+            syncExpandBar();
+            scheduleLayoutRefresh();
         }
 
         const filterStepMap = { all: 0, HTML: 1, PHP: 2, React: 3, Mobile: 4 };
 
-        function applyFilter(tag) {
-            playSound('filter', { step: filterStepMap[tag] ?? 0 });
+        function applyFilter(tag, soundStep) {
+            playSound('filter', { step: soundStep ?? (filterStepMap[tag] ?? 0) });
             if (typeof document.startViewTransition === 'function' && !prefersReducedMotion) {
-                document.startViewTransition(() => updateFilterDOM(tag));
+                const transition = document.startViewTransition(() => updateFilterDOM(tag));
+                transition.finished.finally(scheduleLayoutRefresh);
             } else {
                 updateFilterDOM(tag);
             }
@@ -1184,6 +1230,14 @@
         filterBtns.forEach((btn) => {
             btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
         });
+
+        if (expandBtn) {
+            expandBtn.addEventListener('click', () => {
+                isExpanded = !isExpanded;
+                applyFilter('all', isExpanded ? 3 : 0);
+            });
+            updateFilterDOM('all');
+        }
 
         // Clicking a tag inside a project card toggles filtering by that tag
         projects.forEach((card) => {
@@ -1200,6 +1254,67 @@
                 });
             });
         });
+    }
+
+    /* ==========================================================================
+       5B. CERTIFICATES & SEMINARS INLINE EXPAND / COLLAPSE TOGGLE
+       ========================================================================== */
+    function initTrainingToggle() {
+        const ledger = document.querySelector('.training-record__ledger');
+        if (!ledger) return;
+        const rows = Array.from(ledger.querySelectorAll('tbody tr'));
+        const INITIAL_VISIBLE = 4;
+        if (rows.length <= INITIAL_VISIBLE) return;
+
+        let isExpanded = false;
+
+        const expandBar = document.createElement('div');
+        expandBar.className = 'section-expand';
+        expandBar.innerHTML = `
+            <p class="section-expand__meta">Showing <strong>${INITIAL_VISIBLE}</strong> of <strong>${rows.length}</strong> records</p>
+            <button type="button" class="section-expand-btn" aria-expanded="false">
+                <span class="section-expand-label">Show all ${rows.length} records</span>
+                <span aria-hidden="true">↓</span>
+            </button>
+        `;
+        ledger.insertAdjacentElement('afterend', expandBar);
+
+        const expandMeta = expandBar.querySelector('.section-expand__meta');
+        const expandBtn = expandBar.querySelector('.section-expand-btn');
+        const labelEl = expandBtn.querySelector('.section-expand-label');
+
+        function renderRows() {
+            rows.forEach((row, idx) => {
+                const collapsed = !isExpanded && idx >= INITIAL_VISIBLE;
+                row.classList.toggle('is-collapsed-item', collapsed);
+                if (!collapsed) {
+                    row.classList.add('is-visible');
+                }
+            });
+
+            expandBtn.setAttribute('aria-expanded', String(isExpanded));
+            if (labelEl) {
+                labelEl.textContent = isExpanded ? 'Show fewer records' : `Show all ${rows.length} records`;
+            }
+            expandMeta.innerHTML = isExpanded
+                ? `Showing all <strong>${rows.length}</strong> records`
+                : `Showing <strong>${INITIAL_VISIBLE}</strong> of <strong>${rows.length}</strong> records`;
+
+            scheduleLayoutRefresh();
+        }
+
+        expandBtn.addEventListener('click', () => {
+            isExpanded = !isExpanded;
+            playSound('filter', { step: isExpanded ? 2 : 0 });
+            if (typeof document.startViewTransition === 'function' && !prefersReducedMotion) {
+                const transition = document.startViewTransition(renderRows);
+                transition.finished.finally(scheduleLayoutRefresh);
+            } else {
+                renderRows();
+            }
+        });
+
+        renderRows();
     }
 
     /* ==========================================================================
@@ -1848,6 +1963,7 @@
                 '.brand',
                 '.cmd-trigger',
                 '.filter-btn',
+                '.section-expand-btn',
                 '.project-link',
                 '.text-link',
                 '.record-link',
@@ -1986,6 +2102,7 @@
             '.portrait-plate',
             '.compass',
             '.filter-btn',
+            '.section-expand-btn',
             '.tags li',
             '[popovertarget^="certificate-"]',
             '.certificate-close',
@@ -2758,6 +2875,7 @@
         initCompassAndTilt();
         initTelemetryAndReveals();
         initProjectFilters();
+        initTrainingToggle();
         initCertificateZoom();
         initCommandPalette();
         initLenisAndVelocitySkew();
