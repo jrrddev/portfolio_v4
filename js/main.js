@@ -1588,7 +1588,7 @@
 
         // Command list items
         const commands = [
-            { label: 'Ask Field AI Assistant (Portfolio Q&A)', category: 'AI', sound: 'none', action: () => window.FieldChatbot?.open() },
+            { label: 'Ask jrrd ai Assistant (Portfolio Q&A)', category: 'AI', sound: 'none', action: () => window.FieldChatbot?.open() },
             { label: 'Go to Profile & 3D Topography', category: 'Section', sound: 'click', action: () => location.hash = '#profile' },
             { label: 'Go to Selected Projects', category: 'Section', sound: 'click', action: () => location.hash = '#projects' },
             { label: 'Go to Field Experience (80 Hours)', category: 'Section', sound: 'click', action: () => location.hash = '#experience' },

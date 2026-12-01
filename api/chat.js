@@ -466,7 +466,7 @@ module.exports = async function handler(req, res) {
     } catch (err) {
         console.error('[api/chat] Gemini request failed:', err && err.message ? err.message : err);
         sendJson(res, 502, {
-            error: 'The Field AI assistant is temporarily unreachable. Please try again in a moment, or reach Jared at jrrd.dev.projects@gmail.com.'
+            error: 'The jrrd ai assistant is temporarily unreachable. Please try again in a moment, or reach Jared at jrrd.dev.projects@gmail.com.'
         });
     }
 };

@@ -1,5 +1,5 @@
 /**
- * Field AI — Right-Side Portfolio Assistant Client
+ * jrrd ai — Right-Side Portfolio Assistant Client
  * Communicates with /api/chat (guarded Gemini backend scoped to Jared Daniel Verana / jrrd.dev).
  */
 (() => {
@@ -143,7 +143,7 @@
                         <div class="field-chat-title-wrap">
                             <h2 class="field-chat-title" id="field-chat-heading">
                                 <span class="field-chat-live-dot" aria-hidden="true"></span>
-                                Field AI
+                                jrrd ai
                             </h2>
                             <p class="field-chat-subtitle">Jared Verana · Portfolio Assistant</p>
                         </div>
@@ -156,7 +156,7 @@
                                 <path d="M19 6l-1 14H6L5 6"></path>
                             </svg>
                         </button>
-                        <button type="button" class="field-chat-icon-btn field-chat-close" aria-label="Close Field AI chat" title="Close (Esc)">
+                        <button type="button" class="field-chat-icon-btn field-chat-close" aria-label="Close jrrd ai chat" title="Close (Esc)">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true">
                                 <line x1="18" y1="6" x2="6" y2="18"></line>
                                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -164,13 +164,6 @@
                         </button>
                     </div>
                 </header>
-                <div class="field-chat-scope-bar">
-                    <span class="field-chat-scope-label">
-                        <span class="field-chat-scope-rule" aria-hidden="true"></span>
-                        <span>Scoped to portfolio &amp; jrrd.dev</span>
-                    </span>
-                    <span class="field-chat-scope-tag">GUARDED</span>
-                </div>
                 <div class="field-chat-messages" role="log" aria-live="polite" aria-relevant="additions" data-lenis-prevent></div>
                 <form class="field-chat-form" novalidate>
                     <div class="field-chat-input-row">
@@ -196,7 +189,7 @@
                 class="field-chat-launcher"
                 aria-expanded="false"
                 aria-controls="field-chat-panel"
-                aria-label="Open Field AI portfolio assistant"
+                aria-label="Open jrrd ai portfolio assistant"
             >
                 <span class="field-chat-launcher-icon" aria-hidden="true">
                     <span class="field-chat-launcher-dot"></span>
@@ -211,7 +204,7 @@
                     </svg>
                 </span>
                 <span class="field-chat-launcher-copy">
-                    <span class="field-chat-launcher-label">Ask Field AI</span>
+                    <span class="field-chat-launcher-label">Ask jrrd ai</span>
                     <span class="field-chat-launcher-sub">jrrd.dev assistant</span>
                 </span>
             </button>
@@ -256,7 +249,7 @@
             const meta = document.createElement('div');
             meta.className = 'field-chat-msg-meta';
             const author = document.createElement('span');
-            author.textContent = isUser ? 'Visitor' : 'Field AI';
+            author.textContent = isUser ? 'Visitor' : 'jrrd ai';
             meta.appendChild(author);
 
             if (opts.guardrail) {
@@ -332,7 +325,7 @@
             wrapper.className = 'field-chat-msg field-chat-msg--assistant';
             wrapper.setAttribute('data-typing', 'true');
             wrapper.innerHTML = `
-                <div class="field-chat-msg-meta"><span>Field AI</span></div>
+                <div class="field-chat-msg-meta"><span>jrrd ai</span></div>
                 <div class="field-chat-bubble">
                     <span class="field-chat-typing">
                         <span>Scanning dossier</span>
@@ -438,8 +431,8 @@
             root.classList.toggle('is-open', isOpen);
             panel.setAttribute('aria-hidden', String(!isOpen));
             launcher.setAttribute('aria-expanded', String(isOpen));
-            launcher.setAttribute('aria-label', isOpen ? 'Close Field AI portfolio assistant' : 'Open Field AI portfolio assistant');
-            launcherLabel.textContent = isOpen ? 'Close AI' : 'Ask Field AI';
+            launcher.setAttribute('aria-label', isOpen ? 'Close jrrd ai portfolio assistant' : 'Open jrrd ai portfolio assistant');
+            launcherLabel.textContent = isOpen ? 'Close AI' : 'Ask jrrd ai';
             launcherSub.textContent = isOpen ? 'Esc to minimize' : 'jrrd.dev assistant';
 
             if (isOpen) {
