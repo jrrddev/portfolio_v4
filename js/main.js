@@ -1128,6 +1128,7 @@
                 <button type="button" class="filter-btn" data-filter="HTML">HTML / CSS / JS</button>
                 <button type="button" class="filter-btn" data-filter="PHP">PHP &amp; MySQL</button>
                 <button type="button" class="filter-btn" data-filter="React">React &amp; Next.js</button>
+                <button type="button" class="filter-btn" data-filter="Mobile">Mobile &amp; Android</button>
             </div>
         `;
         projectGrid.insertAdjacentElement('beforebegin', controls);
@@ -1139,6 +1140,20 @@
             card.style.viewTransitionName = `project-card-${idx}`;
         });
 
+        const filterTagMap = {
+            HTML: ['html', 'css', 'javascript'],
+            PHP: ['php', 'mysql'],
+            React: ['react', 'next.js', 'vite'],
+            Mobile: ['android', 'sqlite']
+        };
+
+        function tagMatchesFilter(tagText, filter) {
+            const lower = tagText.toLowerCase();
+            const group = filterTagMap[filter];
+            if (!group) return lower.includes(filter.toLowerCase());
+            return group.some((token) => lower === token || lower.includes(token));
+        }
+
         function updateFilterDOM(tag) {
             filterBtns.forEach((btn) => {
                 btn.classList.toggle('is-active', btn.dataset.filter === tag);
@@ -1146,16 +1161,16 @@
 
             projects.forEach((card) => {
                 const cardTags = Array.from(card.querySelectorAll('.tags li')).map((li) => li.textContent.trim());
-                const matches = tag === 'all' || cardTags.some((t) => t.toLowerCase().includes(tag.toLowerCase()));
+                const matches = tag === 'all' || cardTags.some((t) => tagMatchesFilter(t, tag));
                 card.classList.toggle('is-filtered-out', !matches);
 
                 card.querySelectorAll('.tags li').forEach((li) => {
-                    li.classList.toggle('is-highlighted', tag !== 'all' && li.textContent.toLowerCase().includes(tag.toLowerCase()));
+                    li.classList.toggle('is-highlighted', tag !== 'all' && tagMatchesFilter(li.textContent.trim(), tag));
                 });
             });
         }
 
-        const filterStepMap = { all: 0, HTML: 1, PHP: 2, React: 3 };
+        const filterStepMap = { all: 0, HTML: 1, PHP: 2, React: 3, Mobile: 4 };
 
         function applyFilter(tag) {
             playSound('filter', { step: filterStepMap[tag] ?? 0 });
@@ -1172,12 +1187,16 @@
 
         // Clicking a tag inside a project card toggles filtering by that tag
         projects.forEach((card) => {
+            const cardTags = Array.from(card.querySelectorAll('.tags li')).map((li) => li.textContent.trim());
+            const isMobileCard = cardTags.some((t) => t === 'Android' || t === 'SQLite');
             card.querySelectorAll('.tags li').forEach((tagEl) => {
                 tagEl.addEventListener('click', () => {
                     const text = tagEl.textContent.trim();
                     if (text === 'HTML' || text === 'CSS' || text === 'JavaScript') applyFilter('HTML');
                     else if (text === 'PHP' || text === 'MySQL') applyFilter('PHP');
-                    else if (text === 'Next.js' || text === 'React' || text === 'TypeScript') applyFilter('React');
+                    else if (text === 'Android' || text === 'SQLite') applyFilter('Mobile');
+                    else if (text === 'Next.js' || text === 'React' || text === 'Vite') applyFilter('React');
+                    else if (text === 'TypeScript') applyFilter(isMobileCard ? 'Mobile' : 'React');
                 });
             });
         });
@@ -1458,13 +1477,17 @@
             { label: 'Go to Selected Projects', category: 'Section', sound: 'click', action: () => location.hash = '#projects' },
             { label: 'Go to Field Experience (80 Hours)', category: 'Section', sound: 'click', action: () => location.hash = '#experience' },
             { label: 'Go to Research: The iFind Study', category: 'Section', sound: 'click', action: () => location.hash = '#research' },
-            { label: 'Go to Seminars & Trainings', category: 'Section', sound: 'click', action: () => location.hash = '#training' },
+            { label: 'Go to Certificates & Seminars', category: 'Section', sound: 'click', action: () => location.hash = '#training' },
             { label: 'View Resume (PDF)', category: 'Credential', sound: 'click', action: () => window.open('assets/resume/Jared-Daniel-Verana-Resume.pdf', '_blank', 'noopener') },
             { label: 'View Certificate: The Medical City Iloilo', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-immersion')?.showPopover() },
             { label: 'View Certificate: Tech4ISATU Hackathon', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-tech4isatu')?.showPopover() },
+            { label: 'View Certificate: CCI Technology Innovation Expo', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-cci-expo')?.showPopover() },
             { label: 'View Certificate: The Human Advantage', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-human-advantage')?.showPopover() },
             { label: 'View Certificate: Code, Conscience, & AI', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-ethical-ai')?.showPopover() },
             { label: 'View Certificate: The DevOps Mindset', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-devops')?.showPopover() },
+            { label: 'View Certificate: Responsive Web Design (freeCodeCamp)', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-responsive-web')?.showPopover() },
+            { label: 'View Certificate: Aralinks Coding Education (ACE)', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-ace')?.showPopover() },
+            { label: 'View Certificate: TESDA NC II — Computer Systems Servicing', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-nc2')?.showPopover() },
             {
                 label: 'Copy Email: jrrd.dev.projects@gmail.com',
                 category: 'Contact',
@@ -1703,8 +1726,8 @@
                 }
             };
 
-            // Prevent Lenis from hijacking scroll inside scrollable popovers/command list
-            document.querySelectorAll('.cert-stage, .cmd-list').forEach((el) => {
+            // Prevent Lenis from hijacking scroll inside scrollable popovers/command list/audio menu
+            document.querySelectorAll('.cert-stage, .cmd-list, .audio-menu').forEach((el) => {
                 el.setAttribute('data-lenis-prevent', '');
             });
 

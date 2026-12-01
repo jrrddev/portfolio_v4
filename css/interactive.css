@@ -91,13 +91,19 @@
     white-space: nowrap;
 }
 
-.audio-mute-btn:hover,
 .audio-mute-btn:focus-visible,
-.audio-pack-btn:hover,
 .audio-pack-btn:focus-visible,
 .audio-control.is-open .audio-pack-btn {
     background: var(--ink);
     color: var(--paper);
+}
+
+@media (hover: hover) {
+    .audio-mute-btn:hover,
+    .audio-pack-btn:hover {
+        background: var(--ink);
+        color: var(--paper);
+    }
 }
 
 .audio-icon--off {
@@ -1299,6 +1305,7 @@ summary,
    #7: Chameleon Dark / Light Sticky Header Transition
    ========================================================================== */
 .site-header {
+    z-index: 40;
     transition: background-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
         color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1360,18 +1367,27 @@ summary,
     border-right-color: #5b796b;
 }
 
-.site-header.is-dark-surface .audio-mute-btn:hover,
 .site-header.is-dark-surface .audio-mute-btn:focus-visible,
-.site-header.is-dark-surface .audio-pack-btn:hover,
 .site-header.is-dark-surface .audio-pack-btn:focus-visible,
 .site-header.is-dark-surface .audio-control.is-open .audio-pack-btn {
     background-color: var(--orange);
     color: var(--ink);
 }
 
-.site-header.is-dark-surface .audio-control.is-open .audio-pack-dot,
-.site-header.is-dark-surface .audio-pack-btn:hover .audio-pack-dot {
+.site-header.is-dark-surface .audio-control.is-open .audio-pack-dot {
     background-color: var(--ink);
+}
+
+@media (hover: hover) {
+    .site-header.is-dark-surface .audio-mute-btn:hover,
+    .site-header.is-dark-surface .audio-pack-btn:hover {
+        background-color: var(--orange);
+        color: var(--ink);
+    }
+
+    .site-header.is-dark-surface .audio-pack-btn:hover .audio-pack-dot {
+        background-color: var(--ink);
+    }
 }
 
 .site-header.is-dark-surface .header-contact {
@@ -1387,15 +1403,38 @@ summary,
 }
 
 @media (max-width: 47rem) {
+    .header-inner {
+        column-gap: 0.65rem;
+    }
+
     .header-actions {
         grid-column: 2;
         grid-row: 1;
         justify-self: end;
-        gap: 0.45rem;
+        align-items: stretch;
+        gap: 0.4rem;
+    }
+
+    .header-contact {
+        white-space: nowrap;
+        padding: 0.38rem 0.65rem;
+        gap: 0.4rem;
+        font-size: 0.74rem;
+        min-height: 2.15rem;
     }
 
     .cmd-trigger {
         display: none;
+    }
+
+    .audio-control {
+        min-height: 2.15rem;
+        flex-shrink: 0;
+    }
+
+    .audio-mute-btn {
+        min-width: 2.1rem;
+        padding: 0 0.45rem;
     }
 
     .audio-pack-label {
@@ -1403,12 +1442,95 @@ summary,
     }
 
     .audio-pack-btn {
-        padding: 0.4rem 0.46rem;
+        min-width: 2rem;
+        padding: 0 0.46rem;
+        gap: 0.28rem;
     }
 
     .audio-menu {
-        right: -2.4rem;
-        width: min(17rem, calc(100vw - 1.5rem));
+        position: fixed;
+        top: 3.65rem;
+        left: var(--gutter);
+        right: var(--gutter);
+        width: auto;
+        max-width: 21rem;
+        margin-left: auto;
+        max-height: calc(100dvh - 4.75rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        box-shadow: 0 14px 34px rgba(16, 39, 31, 0.28), 4px 5px 0 rgba(25, 60, 50, 0.22);
+    }
+
+    .audio-menu-head {
+        padding: 0.65rem 0.85rem;
+    }
+
+    .audio-menu-item {
+        padding: 0.72rem 0.85rem;
+        min-height: 3.15rem;
+    }
+
+    .audio-menu-item-name {
+        font-size: 0.86rem;
+    }
+
+    .audio-menu-item-desc {
+        font-size: 0.73rem;
+    }
+
+    .audio-menu-foot {
+        padding: 0.5rem 0.65rem;
+    }
+
+    .audio-menu-mute {
+        min-height: 2.45rem;
+        font-size: 0.72rem;
+    }
+}
+
+@media (max-width: 24rem) {
+    .header-inner {
+        column-gap: 0.45rem;
+    }
+
+    .brand {
+        gap: 0.48rem;
+        font-size: 0.98rem;
+    }
+
+    .monogram {
+        width: 2.15rem;
+        height: 2.15rem;
+        font-size: 1.42rem;
+    }
+
+    .header-actions {
+        gap: 0.32rem;
+    }
+
+    .header-contact {
+        padding: 0.34rem 0.52rem;
+        gap: 0.3rem;
+        font-size: 0.7rem;
+        min-height: 2rem;
+    }
+
+    .audio-control {
+        min-height: 2rem;
+    }
+
+    .audio-mute-btn {
+        min-width: 1.95rem;
+        padding: 0 0.38rem;
+    }
+
+    .audio-pack-btn {
+        min-width: 1.85rem;
+        padding: 0 0.38rem;
+    }
+
+    .audio-menu {
+        top: 3.3rem;
     }
 }
 

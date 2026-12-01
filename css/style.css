@@ -248,11 +248,20 @@ a, summary { text-underline-offset: .23em; }
 .dalina-preview { --stock: #aebbae; }
 .ifind-preview { --stock: #e6ba87; }
 .quicksnap-preview { --stock: #c7bdd8; }
+.bakalsnap-preview { --stock: #b5ceb9; }
+.a1tracker-preview { --stock: #b7c3d1; }
+.alterego-preview { --stock: #d9c3ab; }
+.baud-preview { --stock: #b2c5cf; }
+.intechgrity-preview { --stock: #c4c9de; }
+.ishelf-preview { --stock: #d9c5a9; }
 .browser-frame {
     overflow: hidden; width: 77%; border: 1px solid #22372d6b; border-radius: 3px 3px 0 0;
     box-shadow: 4px 5px 0 #23382e2b; transform: rotate(-3deg); transition: transform .25s ease-out;
 }
-.ifind-preview .browser-frame { transform: rotate(3deg); }
+.ifind-preview .browser-frame,
+.bakalsnap-preview .browser-frame,
+.alterego-preview .browser-frame,
+.intechgrity-preview .browser-frame { transform: rotate(3deg); }
 .project:focus-within .browser-frame, .project:hover .browser-frame { transform: rotate(0) scale(1.035); }
 .browser-bar { height: .7rem; background: #f4f4ee; display: flex; gap: 2px; align-items: center; padding-inline: .35rem; }
 .browser-bar i { width: 3px; height: 3px; border-radius: 50%; background: #65766b; }
