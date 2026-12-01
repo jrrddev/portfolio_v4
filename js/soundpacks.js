@@ -91,17 +91,21 @@
             audioCtx = new AudioContextClass();
 
             compressor = audioCtx.createDynamicsCompressor();
-            compressor.threshold.setValueAtTime(-14, audioCtx.currentTime);
-            compressor.knee.setValueAtTime(16, audioCtx.currentTime);
-            compressor.ratio.setValueAtTime(4, audioCtx.currentTime);
-            compressor.attack.setValueAtTime(0.002, audioCtx.currentTime);
-            compressor.release.setValueAtTime(0.08, audioCtx.currentTime);
+            compressor.threshold.setValueAtTime(-6, audioCtx.currentTime);
+            compressor.knee.setValueAtTime(10, audioCtx.currentTime);
+            compressor.ratio.setValueAtTime(8, audioCtx.currentTime);
+            compressor.attack.setValueAtTime(0.001, audioCtx.currentTime);
+            compressor.release.setValueAtTime(0.06, audioCtx.currentTime);
 
             masterGain = audioCtx.createGain();
-            masterGain.gain.setValueAtTime(0.58, audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(1.5, audioCtx.currentTime);
+
+            const outputGain = audioCtx.createGain();
+            outputGain.gain.setValueAtTime(1.25, audioCtx.currentTime);
 
             masterGain.connect(compressor);
-            compressor.connect(audioCtx.destination);
+            compressor.connect(outputGain);
+            outputGain.connect(audioCtx.destination);
 
             whiteNoiseBuffer = createNoiseBuffer(audioCtx, 'white', 0.35);
             pinkNoiseBuffer = createNoiseBuffer(audioCtx, 'pink', 0.35);
@@ -135,7 +139,7 @@
                 b3 = 0.86650 * b3 + white * 0.3104856;
                 b4 = 0.55000 * b4 + white * 0.5329522;
                 b5 = -0.7616 * b5 - white * 0.0168980;
-                data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.09;
+                data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.18;
                 b6 = white * 0.115926;
             }
         } else {
