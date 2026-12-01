@@ -1,7 +1,7 @@
 /**
  * Service Worker — Offline-First & Instant Asset Cache for Jared Verana Portfolio
  */
-const CACHE_VERSION = 'jrrd-portfolio-v11';
+const CACHE_VERSION = 'jrrd-portfolio-v12';
 
 const PRECACHE_ASSETS = [
     './',
@@ -9,8 +9,10 @@ const PRECACHE_ASSETS = [
     './css/style.css',
     './css/records.css',
     './css/interactive.css?v=8',
+    './css/chatbot.css?v=1',
     './js/soundpacks.js?v=8',
     './js/main.js?v=9',
+    './js/chatbot.js?v=1',
     './fonts/barlow-condensed-700.woff2',
     './fonts/barlow-condensed-800.woff2',
     './fonts/dm-sans-variable.woff2',
@@ -52,6 +54,7 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(request.url);
     if (url.origin !== self.location.origin) return;
+    if (url.pathname.startsWith('/api/')) return;
 
     // Network-first for HTML, CSS, and JS so code/design updates show up immediately on every push
     if (

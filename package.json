@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-jrrd-v4",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jared Daniel Verana personal portfolio (jrrd.dev) with guarded Field AI assistant",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
