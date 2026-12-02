@@ -241,7 +241,7 @@
 }
 
 .field-chat-msg--assistant .field-chat-bubble {
-    background: #fcfaf3;
+    background: var(--surface);
     color: var(--ink);
     border: 1px solid var(--rule);
     border-left: 3px solid var(--orange);
@@ -301,7 +301,7 @@
 }
 
 .field-chat-bubble a {
-    color: #9e3d13;
+    color: var(--orange-deep);
     font-weight: 700;
     text-decoration: none;
     border-bottom: 1px solid currentColor;
@@ -350,7 +350,7 @@
     gap: 0.35rem;
     padding: 0.42rem 0.64rem;
     border: 1px solid var(--rule);
-    background: #fcfaf3;
+    background: var(--surface);
     color: var(--ink);
     font: 700 0.72rem/1.2 var(--sans);
     cursor: pointer;
@@ -422,7 +422,7 @@
 /* Composer Footer */
 .field-chat-form {
     padding: 0.7rem 0.8rem 0.65rem;
-    background: #f0ede2;
+    background: var(--surface-muted);
     border-top: 1px solid var(--rule);
     flex-shrink: 0;
 }
@@ -431,7 +431,7 @@
     display: flex;
     align-items: flex-end;
     gap: 0.45rem;
-    background: #fcfaf3;
+    background: var(--surface);
     border: 1.5px solid var(--rule);
     padding: 0.38rem 0.4rem 0.38rem 0.65rem;
     transition: border-color 0.16s ease, box-shadow 0.16s ease;
@@ -486,7 +486,7 @@
 
 .field-chat-send:hover:not(:disabled),
 .field-chat-send:focus-visible:not(:disabled) {
-    background: #275847;
+    background: var(--ink-hover);
 }
 
 .field-chat-send:active:not(:disabled) {

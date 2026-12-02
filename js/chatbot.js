@@ -328,7 +328,7 @@
                 <div class="field-chat-msg-meta"><span>jrrd ai</span></div>
                 <div class="field-chat-bubble">
                     <span class="field-chat-typing">
-                        <span>Scanning dossier</span>
+                        <span>Thinking</span>
                         <span class="field-chat-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                     </span>
                 </div>

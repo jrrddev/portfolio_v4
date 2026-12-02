@@ -1154,7 +1154,8 @@
             return group.some((token) => lower === token || lower.includes(token));
         }
 
-        const INITIAL_VISIBLE = 6;
+        // 1 full-width featured flagship + 1 balanced row of 3 cards on initial load
+        const INITIAL_VISIBLE = 4;
         let currentFilter = 'all';
         let isExpanded = projects.length <= INITIAL_VISIBLE;
 

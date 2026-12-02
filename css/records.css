@@ -15,8 +15,8 @@
   display: grid;
   grid-template-columns: minmax(12rem, 0.85fr) minmax(0, 2fr);
   margin-block-start: clamp(2rem, 4vw, 3.75rem);
-  border-top: 1px solid #789183;
-  border-bottom: 1px solid #789183;
+  border-top: 1px solid var(--rule-dark);
+  border-bottom: 1px solid var(--rule-dark);
 }
 
 .field-record__hours {
@@ -27,7 +27,7 @@
   gap: 1.35rem;
   margin: 0;
   padding: clamp(2rem, 4vw, 3.5rem) 1rem clamp(2rem, 4vw, 3.5rem) 0;
-  border-right: 1px solid #789183;
+  border-right: 1px solid var(--rule-dark);
 }
 
 .field-record__hours strong {
@@ -151,7 +151,7 @@
   min-height: 0;
   object-fit: contain;
   padding: clamp(.5rem, 2vw, 1.5rem);
-  background: #e3e6dc;
+  background: var(--surface-stage);
 }
 
 .record-link span {
@@ -268,7 +268,7 @@
     align-items: baseline;
     padding: 1.7rem 0;
     border-right: 0;
-    border-bottom: 1px solid #789183;
+    border-bottom: 1px solid var(--rule-dark);
   }
 
   .field-record__hours strong {
