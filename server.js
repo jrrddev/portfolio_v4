@@ -24,7 +24,7 @@ const MIME_TYPES = {
     '.txt': 'text/plain; charset=utf-8'
 };
 
-// Load local .env into process.env for local development
+// Load .env locally
 function loadDotEnv() {
     const envPath = path.join(ROOT, '.env');
     if (!fs.existsSync(envPath)) return;
@@ -60,7 +60,7 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    // Block sensitive dotfiles & server code from static serving
+    // Block dotfiles and server files
     const blocked = /^\/(\.env|\.git|api\/|server\.js|package\.json|vercel\.json)/i;
     if (blocked.test(pathname)) {
         res.statusCode = 403;

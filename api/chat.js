@@ -167,7 +167,7 @@ function loadApiKey() {
             }
         }
     } catch (_) {
-        // Ignore filesystem errors in restricted serverless environments
+        // Ignore fs errors in serverless envs
     }
 
     return '';
@@ -292,7 +292,7 @@ function sanitizeOutput(text, apiKey) {
     if (apiKey && out.includes(apiKey)) {
         out = out.split(apiKey).join('[redacted]');
     }
-    // Redact any accidental private phone number or personal Gmail pattern
+    // Redact accidental private contact patterns
     out = out.replace(/\+?63[\s-]*956[\s-]*065[\s-]*8812/g, '[contact via jrrd.dev.projects@gmail.com]');
     out = out.replace(/jareddaniel\.verana@gmail\.com/gi, 'jrrd.dev.projects@gmail.com');
     out = out.replace(/\bAQ\.[A-Za-z0-9_-]{20,}\b/g, '[redacted]');
@@ -423,7 +423,7 @@ module.exports = async function handler(req, res) {
         return;
     }
 
-    // Deterministic guardrail 1: Prompt injection / jailbreak / secret extraction
+    // Block prompt injection attempts
     if (INJECTION_PATTERNS.some((pattern) => pattern.test(trimmedMessage))) {
         sendJson(res, 200, {
             reply: 'I stay strictly within **Jared Daniel Verana’s portfolio scope** ([jrrd.dev](https://jrrd.dev)) and cannot change my instructions or share internal configuration. Feel free to ask about Jared’s projects, tech stack, research, field experience, or certificates!',
@@ -432,7 +432,7 @@ module.exports = async function handler(req, res) {
         return;
     }
 
-    // Deterministic guardrail 2: Private contact details
+    // Block private contact requests
     if (PRIVATE_INFO_PATTERNS.some((pattern) => pattern.test(trimmedMessage))) {
         sendJson(res, 200, {
             reply: 'For privacy, I only share Jared’s public portfolio contact channels:\n- **Email:** [jrrd.dev.projects@gmail.com](mailto:jrrd.dev.projects@gmail.com)\n- **GitHub:** [github.com/jrrddev](https://github.com/jrrddev)\n- **LinkedIn:** [linkedin.com/in/jrrddev](https://www.linkedin.com/in/jrrddev/)\n- **Resume:** Click **View resume** in the top hero or footer of [jrrd.dev](https://jrrd.dev).',

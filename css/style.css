@@ -171,24 +171,27 @@ a, summary { text-underline-offset: .23em; }
     font: 800 clamp(6.4rem, 9.8vw, 9.45rem)/.785 var(--display); letter-spacing: -.043em;
     text-transform: uppercase; margin: 1.4rem 0 1.6rem -.025em;
 }
-.hero-role-row { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .9rem; }
 .hero-role { font-weight: 700; font-size: clamp(1.1rem, 1.55vw, 1.45rem); letter-spacing: -.035em; }
-.availability-pill {
-    display: inline-flex; align-items: center; gap: .45rem;
-    padding: .28rem .58rem; background: var(--surface-tint); border: 1px solid #a6b59d;
-    color: var(--ink); font: 700 .62rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase;
-}
+.hero-bio { margin-top: .55rem; max-width: 46ch; color: var(--muted); font-size: 1rem; }
+.hero-actions { display: flex; align-items: center; gap: .95rem 1.35rem; flex-wrap: wrap; margin-top: 1.65rem; }
 .availability-dot {
-    width: .44rem; height: .44rem; border-radius: 50%; background: var(--orange);
+    width: .45rem; height: .45rem; border-radius: 50%; background: var(--orange);
+    box-shadow: 0 0 0 3px rgba(255, 113, 60, 0.22);
     flex-shrink: 0;
 }
-.availability-pill--dark {
-    background: rgba(247, 245, 237, 0.08); border-color: #5b796b; color: #d8e5db;
-    margin-bottom: .75rem;
+.footer-availability {
+    display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: .48rem;
+    margin-bottom: .9rem; padding-bottom: .55rem;
+    border-bottom: 1px solid rgba(185, 209, 191, 0.28);
+    color: #c5d6c9;
+    font: 600 .72rem/1.2 var(--sans); letter-spacing: .12em; text-transform: uppercase;
 }
-.hero-bio { margin-top: .65rem; max-width: 46ch; color: var(--muted); font-size: 1rem; }
-.hero-actions { display: flex; align-items: center; gap: .95rem 1.25rem; flex-wrap: wrap; margin-top: 1.65rem; }
-.email-action-group { display: inline-flex; align-items: center; gap: .6rem; }
+.footer-availability .availability-dot { align-self: center; }
+.footer-availability strong {
+    color: var(--paper);
+    font: 700 clamp(1.05rem, 1.4vw, 1.25rem)/1 var(--display);
+    letter-spacing: .04em; text-transform: uppercase;
+}
 .copy-email-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .32rem;
     min-height: 2rem; padding: .3rem .62rem;
@@ -343,7 +346,7 @@ a, summary { text-underline-offset: .23em; }
 .project-secondary-link:hover,
 .project-secondary-link:focus-visible { color: var(--ink); border-bottom-color: var(--orange); }
 
-/* Featured Flagship Project Dossier Card */
+/* Featured project card */
 .project--featured {
     grid-column: 1 / -1;
     display: grid;

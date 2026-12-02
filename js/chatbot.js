@@ -1,7 +1,4 @@
-/**
- * jrrd ai — Right-Side Portfolio Assistant Client
- * Communicates with /api/chat (guarded Gemini backend scoped to Jared Daniel Verana / jrrd.dev).
- */
+// Portfolio chat widget client
 (() => {
     'use strict';
 
@@ -483,7 +480,7 @@
             }
         });
 
-        // Public hook for Ctrl+K Field Index or other scripts
+        // Public API for command palette
         window.FieldChatbot = {
             open: () => setOpen(true),
             close: () => setOpen(false, { restoreFocus: true }),

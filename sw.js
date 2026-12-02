@@ -1,18 +1,16 @@
-/**
- * Service Worker — Offline-First & Instant Asset Cache for Jared Verana Portfolio
- */
-const CACHE_VERSION = 'jrrd-portfolio-v15';
+// Service worker for offline caching
+const CACHE_VERSION = 'jrrd-portfolio-v16';
 
 const PRECACHE_ASSETS = [
     './',
     './index.html',
-    './css/style.css?v=3',
+    './css/style.css?v=4',
     './css/records.css?v=3',
-    './css/interactive.css?v=11',
-    './css/chatbot.css?v=2',
-    './js/soundpacks.js?v=8',
-    './js/main.js?v=12',
-    './js/chatbot.js?v=1',
+    './css/interactive.css?v=12',
+    './css/chatbot.css?v=3',
+    './js/soundpacks.js?v=9',
+    './js/main.js?v=13',
+    './js/chatbot.js?v=2',
     './fonts/barlow-condensed-700.woff2',
     './fonts/barlow-condensed-800.woff2',
     './fonts/dm-sans-variable.woff2',
@@ -56,7 +54,7 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;
     if (url.pathname.startsWith('/api/')) return;
 
-    // Network-first for HTML, CSS, and JS so code/design updates show up immediately on every push
+    // Network-first for HTML, CSS, and JS
     if (
         request.mode === 'navigate' ||
         (request.headers.get('accept') || '').includes('text/html') ||
@@ -77,7 +75,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Stale-while-revalidate for images and fonts (0ms cached loads)
+    // Stale-while-revalidate for images and fonts
     event.respondWith(
         caches.match(request).then((cached) => {
             const networkFetch = fetch(request)

@@ -1,8 +1,6 @@
-/* ==========================================================================
-   Interactive & 3D Enhancements — Field Notes / Cartographic Dossier
-   ========================================================================== */
+/* Interactive styles */
 
-/* Scroll Progress Rule in Header */
+/* Header scroll progress */
 .scroll-progress {
     position: absolute;
     bottom: -1px;
@@ -17,7 +15,7 @@
     will-change: transform;
 }
 
-/* Header Command Trigger & Telemetry */
+/* Header controls */
 .header-actions {
     display: flex;
     align-items: center;
@@ -54,7 +52,7 @@
     border-radius: 2px;
 }
 
-/* Header Soundpack Switcher & Mute Control */
+/* Sound switcher */
 .audio-control {
     position: relative;
     display: inline-flex;
@@ -271,7 +269,7 @@
     border-color: var(--ink);
 }
 
-/* 3D Hero Canvas & Interactive Cartographic Portrait Plate */
+/* Portrait plate and 3D canvas */
 .portrait-plate {
     position: relative;
     z-index: 2;
@@ -328,7 +326,7 @@
     transform: translateZ(0);
 }
 
-/* Soften static CSS contours when 3D WebGL/Canvas topography is active */
+/* Dim static contours when canvas is active */
 .portrait-plate.has-3d-topo .contour {
     opacity: 0.22;
     transition: opacity 0.5s ease;
@@ -401,7 +399,7 @@
     transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
 }
 
-/* Interactive Compass & Bearing Readout */
+/* Compass */
 .compass {
     z-index: 3;
     cursor: grab;
@@ -439,7 +437,7 @@
     opacity: 1;
 }
 
-/* Interactive Toolkit Strip */
+/* Toolkit strip */
 .toolkit-inner {
     gap: clamp(1.1rem, 2vw, 2rem);
 }
@@ -529,7 +527,7 @@
     }
 }
 
-/* Project Filter Bar & 3D Card Tilt */
+/* Project filters */
 .project-controls {
     display: flex;
     align-items: center;
@@ -596,7 +594,7 @@
     display: none;
 }
 
-/* Inline Expand / Collapse Footer Bar (Projects & Training) */
+/* Expand/collapse bar */
 .section-expand {
     display: flex;
     align-items: center;
@@ -674,7 +672,7 @@
     border-color: var(--ink);
 }
 
-/* Field Record 3D Wireframe Backdrop */
+/* Experience canvas backdrop */
 .field-record {
     position: relative;
     overflow: hidden;
@@ -697,7 +695,7 @@
     z-index: 1;
 }
 
-/* Research Score Progress Bar Accent */
+/* Research score bar */
 .study-results {
     position: relative;
     overflow: hidden;
@@ -726,7 +724,7 @@
     transform: scaleX(1);
 }
 
-/* Scroll Reveal Animations */
+/* Scroll reveal */
 .reveal-item {
     opacity: 0;
     transform: translateY(22px);
@@ -738,7 +736,7 @@
     transform: translateY(0);
 }
 
-/* Certificate Viewer Zoom Controls */
+/* Certificate zoom */
 .certificate-actions {
     display: flex;
     align-items: center;
@@ -790,7 +788,7 @@
     object-fit: unset;
 }
 
-/* Command Palette Modal (Ctrl+K) */
+/* Command palette */
 .cmd-palette-backdrop {
     position: fixed;
     inset: 0;
@@ -905,7 +903,7 @@
     background: var(--surface-muted);
 }
 
-/* Toast Notification */
+/* Toast */
 .field-toast {
     position: fixed;
     bottom: 1.5rem;
@@ -929,9 +927,7 @@
     transform: translateY(0);
 }
 
-/* ==========================================================================
-   Lenis Smooth Inertia Scroll & Scroll-Velocity Typography Skew
-   ========================================================================== */
+/* Smooth scroll and heading skew */
 html.lenis,
 html.lenis body {
     height: auto;
@@ -965,9 +961,7 @@ html.lenis body {
     will-change: transform;
 }
 
-/* ==========================================================================
-   #5: Tactile Micro-Interactions (Magnetic Elements & Drafting Crosshair)
-   ========================================================================== */
+/* Press states, tap ripple, and cursor */
 a,
 button,
 summary,
@@ -1051,7 +1045,7 @@ summary,
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Precision Drafting Crosshair Cursor Follower (Desktop Fine Pointer Only) */
+/* Custom cursor on desktop */
 .drafting-cursor {
     display: none;
 }
@@ -1123,9 +1117,7 @@ summary,
     }
 }
 
-/* ==========================================================================
-   #6: Native View Transitions API (Project Filters & Certificate Modals)
-   ========================================================================== */
+/* View transitions */
 ::view-transition-group(*) {
     animation-duration: 0.38s;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -1163,14 +1155,12 @@ summary,
     }
 }
 
-/* Smooth CSS entry transition fallback for certificate popovers */
+/* Popover entry fallback */
 .certificate-viewer:popover-open {
     animation: cert-modal-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ==========================================================================
-   #4: Atmospheric Polish (Subtle Archival Paper Grain & Ambient Desk Light)
-   ========================================================================== */
+/* Paper grain overlay */
 .paper-atmosphere {
     position: fixed;
     inset: 0;
@@ -1209,9 +1199,7 @@ summary,
     }
 }
 
-/* ==========================================================================
-   #7: Chameleon Dark / Light Sticky Header Transition
-   ========================================================================== */
+/* Dark/light sticky header */
 .site-header {
     z-index: 40;
     transition: background-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1475,7 +1463,7 @@ summary,
     }
 }
 
-/* Adaptive Low-Power / Battery-Constrained Mode (auto-enabled on sustained frame drops or battery saver) */
+/* Low-power mode */
 html.is-low-power .paper-atmosphere {
     mix-blend-mode: normal;
 }
@@ -1493,7 +1481,7 @@ html.is-low-power .cmd-palette-backdrop {
     backdrop-filter: none;
 }
 
-/* Smooth Image Placeholder & Decode Reveal */
+/* Image loading fade */
 .browser-frame img,
 .portrait-print img,
 .certificate-viewer img {
@@ -1511,9 +1499,7 @@ html.is-low-power .cmd-palette-backdrop {
     opacity: 1;
 }
 
-/* ==========================================================================
-   #8: Cartographic Vernier & Altimeter Custom Scrollbar
-   ========================================================================== */
+/* Custom scrollbar */
 .vernier-scrollbar {
     display: none;
 }
@@ -1544,7 +1530,7 @@ html.is-low-power .cmd-palette-backdrop {
         transition: opacity 0.28s ease, width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Invisible left hit-area extension for comfortable pointer grabbing */
+    /* Extra hit area on left */
     .vernier-scrollbar::before {
         content: "";
         position: absolute;
@@ -1591,7 +1577,7 @@ html.is-low-power .cmd-palette-backdrop {
         touch-action: none;
     }
 
-    /* Precision graduated surveyor scale ticks */
+    /* Scale ticks */
     .vernier-ticks {
         position: absolute;
         inset: 0;
@@ -1624,7 +1610,7 @@ html.is-low-power .cmd-palette-backdrop {
                 transparent 1px 6px);
     }
 
-    /* Outer vertical progress spine + filled orange filament */
+    /* Track line and fill */
     .vernier-spine {
         position: absolute;
         top: 0;
@@ -1653,7 +1639,7 @@ html.is-low-power .cmd-palette-backdrop {
         will-change: transform;
     }
 
-    /* Section Waypoint Pips & Slide-Out Labels */
+    /* Section markers */
     .vernier-waypoints {
         position: absolute;
         inset: 0;
@@ -1742,7 +1728,7 @@ html.is-low-power .cmd-palette-backdrop {
         transform: translate3d(0, -50%, 0);
     }
 
-    /* Velocity-Morphing Elastic Caliper Thumb */
+    /* Scrollbar thumb */
     .vernier-thumb {
         position: absolute;
         top: 0;
@@ -1825,7 +1811,7 @@ html.is-low-power .cmd-palette-backdrop {
         will-change: transform;
     }
 
-    /* Live Altimeter Telemetry Readout Callout */
+    /* Scroll position readout */
     .vernier-readout {
         position: absolute;
         top: 0;
@@ -1857,7 +1843,7 @@ html.is-low-power .cmd-palette-backdrop {
         transform: translate3d(0, 0, 0);
     }
 
-    /* Hide telemetry badge temporarily when hovering a waypoint pill so labels never collide */
+    /* Hide readout when hovering a marker */
     .vernier-scrollbar.is-waypoint-hover .vernier-readout {
         opacity: 0;
     }
@@ -1904,7 +1890,7 @@ html.is-low-power .cmd-palette-backdrop {
         color: #b9d1bf;
     }
 
-    /* Keep custom scrollbar hidden/dimmed when Command Palette is open */
+    /* Hide scrollbar while command palette is open */
     body:has(.cmd-palette-backdrop.is-open) .vernier-scrollbar {
         opacity: 0;
         pointer-events: none;
@@ -1933,9 +1919,7 @@ html.is-low-power .vernier-scrollbar.is-thumb-dark .vernier-readout {
     }
 }
 
-/* ==========================================================================
-   #9: Panoramic Halftone Footer Horizon with Seamless Fade Transition
-   ========================================================================== */
+/* Footer horizon */
 .footer-horizon {
     position: relative;
     z-index: 1;

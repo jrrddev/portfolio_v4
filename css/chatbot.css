@@ -1,8 +1,6 @@
-/* ==========================================================================
-   Field AI — Right-Side Portfolio Assistant (Field Notes / Cartographic Theme)
-   ========================================================================== */
+/* Chat widget */
 
-/* Keep existing toast notifications clear of the right-side chatbot dock */
+/* Keep toast clear of the chat button */
 .field-toast {
     left: 1.5rem;
     right: auto;
@@ -24,9 +22,7 @@
     box-sizing: border-box;
 }
 
-/* --------------------------------------------------------------------------
-   Floating Right-Side Chat Panel
-   -------------------------------------------------------------------------- */
+/* Chat panel */
 .field-chat-panel {
     pointer-events: none;
     position: relative;
@@ -164,7 +160,7 @@
     color: var(--ink);
 }
 
-/* Message Feed */
+/* Message list */
 .field-chat-messages {
     flex: 1;
     min-height: 0;
@@ -336,7 +332,7 @@
     color: var(--paper);
 }
 
-/* Starter Prompt Chips */
+/* Starter prompts */
 .field-chat-starters {
     display: flex;
     flex-wrap: wrap;
@@ -375,7 +371,7 @@
     transform: translateY(-1px);
 }
 
-/* Typing / Scanning Indicator */
+/* Typing indicator */
 .field-chat-typing {
     display: inline-flex;
     align-items: center;
@@ -419,7 +415,7 @@
     }
 }
 
-/* Composer Footer */
+/* Input form */
 .field-chat-form {
     padding: 0.7rem 0.8rem 0.65rem;
     background: var(--surface-muted);
@@ -523,9 +519,7 @@
     font-weight: 700;
 }
 
-/* --------------------------------------------------------------------------
-   Bottom-Right Launcher Button
-   -------------------------------------------------------------------------- */
+/* Launcher button */
 .field-chat-launcher {
     pointer-events: auto;
     position: relative;
@@ -643,9 +637,7 @@
     color: var(--muted);
 }
 
-/* --------------------------------------------------------------------------
-   Responsive & Reduced Motion
-   -------------------------------------------------------------------------- */
+/* Mobile & reduced motion */
 @media (max-width: 47rem) {
     .field-chat-root {
         right: 0.85rem;

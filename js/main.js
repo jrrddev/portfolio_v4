@@ -1,14 +1,4 @@
-/**
- * Jared Daniel Verana Portfolio — Interactive 3D Cartographic & UI Engine
- * Implements:
- * 1. 3D Topographic Terrain Canvas (Three.js WebGL + Instant 3D Projection Engine)
- * 2. 3D Wireframe Field Record Horizon Canvas
- * 3. Spring-Physics Magnetic Compass & Live Survey Telemetry
- * 4. 3D Perspective Tilt on Portrait Plate & Project Frames
- * 5. Scroll-Triggered Telemetry Counters & Reveal Animations
- * 6. Interactive Project Tag Filtering & Certificate Zoom/Pan
- * 7. Field Dossier Command Palette (Ctrl+K / Cmd+K)
- */
+// Main site interactions and canvas animations
 
 (() => {
     'use strict';
@@ -21,7 +11,7 @@
         }
     }
 
-    // Shared status toast & resilient clipboard helper
+    // Toast and clipboard helpers
     let sharedToastEl = null;
     let sharedToastTimer = null;
 
@@ -96,9 +86,7 @@
         });
     }
 
-    /* ==========================================================================
-       0. ADAPTIVE POWER, VISIBILITY & FRAME-TIME MONITOR
-       ========================================================================== */
+    // Performance and visibility state
     const perfState = {
         hidden: document.hidden,
         lowPower: false,
@@ -118,7 +106,7 @@
         perfState.visibilityListeners.forEach((cb) => cb(!perfState.hidden));
     });
 
-    // Check Battery API (Chromium) to proactively protect battery-throttled laptops
+    // Enable low-power mode on low battery
     if (typeof navigator.getBattery === 'function') {
         navigator.getBattery().then((battery) => {
             const checkBattery = () => {
@@ -132,7 +120,7 @@
         }).catch(() => {});
     }
 
-    // Lightweight frame-time sampler: checks the first ~180 active frames (~3s) and stops cleanly
+    // Sample initial frames to detect slow devices
     if (!prefersReducedMotion) {
         let slowFrames = 0;
         let windowSamples = 0;
@@ -162,7 +150,7 @@
         requestAnimationFrame(sampleFrameBudget);
     }
 
-    // Shared rAF-coalesced layout observer (replaces duplicate ResizeObservers & resize listeners)
+    // Shared resize/layout listener
     const layoutListeners = new Set();
     let layoutRafId = 0;
     function scheduleLayoutRefresh() {
@@ -183,9 +171,7 @@
         document.fonts.ready.then(scheduleLayoutRefresh).catch(() => {});
     }
 
-    /* ==========================================================================
-       1. 3D TOPOGRAPHIC TERRAIN ENGINE (Hero Portrait Plate)
-       ========================================================================== */
+    // Hero terrain canvas
     function initHero3DTopography() {
         const plate = document.querySelector('.portrait-plate');
         const topoContainer = document.querySelector('.portrait-plate .topography');
@@ -197,7 +183,7 @@
         topoContainer.appendChild(canvas);
         plate.classList.add('has-3d-topo');
 
-        // Add live coordinate readout badge to portrait plate
+        // Coordinate badge on portrait plate
         const coordsBadge = document.createElement('div');
         coordsBadge.className = 'plate-coords';
         coordsBadge.setAttribute('aria-hidden', 'true');
@@ -205,7 +191,7 @@
         plate.appendChild(coordsBadge);
         const coordText = coordsBadge.querySelector('.coord-text');
 
-        // Pointer state for 3D interaction & elevation ripple
+        // Pointer state for terrain tilt and ripple
         const pointer = {
             x: 0,
             y: 0,
@@ -272,13 +258,13 @@
             }
         });
 
-        // Clicking compass or plate triggers a 3D topographic sonar wave
+        // Trigger ripple on click
         plate.addEventListener('click', () => {
             pointer.pulseTime = performance.now() * 0.001;
             playSound('sonar');
         });
 
-        // Try upgrading to Three.js WebGL 3D Mesh if available, while running crisp 3D Canvas Engine immediately
+        // 2D canvas renderer (upgrades to Three.js if available)
         let usingThree = false;
         let heroVisible = true;
         let rafId = 0;
@@ -303,19 +289,19 @@
         resizeCanvas();
         onLayoutChange(resizeCanvas);
 
-        // Simplex-style layered terrain elevation (used for single-point beacon queries)
+        // Terrain height lookup
         function getElevation(gx, gz, time) {
             const wave1 = Math.sin(gx * 1.45 + time * 0.45) * Math.cos(gz * 1.25 + time * 0.35) * 22;
             const wave2 = Math.sin(gx * 2.8 - gz * 1.9 + time * 0.25) * 9;
             const ridge = Math.cos((gx * gx + gz * gz) * 0.65 - time * 0.4) * 11;
 
-            // Cursor interactive peak/depression
+            // Hover bump
             const dx = gx - pointer.x * 1.8;
             const dz = gz - pointer.y * 1.5;
             const distSq = dx * dx + dz * dz;
             const cursorPeak = (pointer.active && distSq < 3.5) ? Math.exp(-distSq * 1.6) * 26 : 0;
 
-            // Sonar pulse wave when clicked
+            // Click pulse wave
             const elapsedPulse = time - pointer.pulseTime;
             let pulseWave = 0;
             if (elapsedPulse > 0 && elapsedPulse < 3.5) {
@@ -333,7 +319,7 @@
             return wave1 + wave2 + ridge + cursorPeak + pulseWave;
         }
 
-        // Precompute constant per-vertex trig tables so terrain loops run with zero sin/cos calls per vertex
+        // Precompute trig values per vertex
         function buildTerrainLUT(count, getX, getZ) {
             const gxArr = new Float32Array(count);
             const gzArr = new Float32Array(count);
@@ -366,7 +352,7 @@
             return { gxArr, gzArr, sinA1, cosA1, sinB1, cosB1, sinA2, cosA2, sinA3, cosA3 };
         }
 
-        // 3D Perspective Projection Engine (runs at 60fps with zero external dependencies)
+        // 2D canvas 3D projection grid
         const cols = 28;
         const rows = 22;
         const fov = 340;
@@ -446,7 +432,7 @@
             animTime = prefersReducedMotion ? 1.2 : now * 0.001;
             flushCoordReadout();
 
-            // Smooth spring interpolation for pointer
+            // Smooth pointer follow
             pointer.x += (pointer.targetX - pointer.x) * 0.08;
             pointer.y += (pointer.targetY - pointer.y) * 0.08;
 
@@ -466,7 +452,7 @@
             const halfW = width * 0.5;
             const baseH = height * 0.54;
 
-            // Compute frame-level trig terms once outside the vertex loop
+            // Frame trig values
             const s1 = Math.sin(animTime * 0.45);
             const c1 = Math.cos(animTime * 0.45);
             const s2 = Math.sin(animTime * 0.35);
@@ -531,7 +517,7 @@
                 }
             }
 
-            // Batched draw call 1: all longitudinal terrain ribs (subtle sage lines)
+            // Longitudinal grid lines
             ctx.lineWidth = 0.85;
             ctx.strokeStyle = 'rgba(72, 92, 80, 0.24)';
             ctx.beginPath();
@@ -544,7 +530,7 @@
             }
             ctx.stroke();
 
-            // Batched draw call 2: all minor latitudinal contour lines
+            // Minor contour lines
             ctx.strokeStyle = 'rgba(25, 60, 50, 0.28)';
             ctx.lineWidth = 0.9;
             ctx.beginPath();
@@ -559,7 +545,7 @@
             }
             ctx.stroke();
 
-            // Batched draw call 3: all major latitudinal contour lines
+            // Major contour lines
             ctx.strokeStyle = 'rgba(25, 60, 50, 0.52)';
             ctx.lineWidth = 1.35;
             ctx.beginPath();
@@ -573,7 +559,7 @@
             }
             ctx.stroke();
 
-            // Batched draw call 4: elevation peaks & survey datum vertices in safety orange (#ff713c)
+            // Peak markers
             ctx.fillStyle = '#ff713c';
             ctx.beginPath();
             for (let r = 2; r < rows - 2; r += 3) {
@@ -591,7 +577,7 @@
             }
             ctx.fill();
 
-            // Draw 3D interactive cursor survey beacon on the terrain surface
+            // Cursor crosshair on terrain
             if (pointer.active) {
                 const beaconY = getElevation(pointer.x * 2, pointer.y * 2, animTime);
                 project3D(
@@ -629,7 +615,7 @@
             startActiveTerrainLoop();
         }
 
-        // Optional WebGL Three.js Upgrade (loads asynchronously from CDN if online & hardware-accelerated)
+        // Optional Three.js WebGL upgrade
         if (!prefersReducedMotion) {
             import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js')
                 .then((THREE) => {
@@ -663,7 +649,7 @@
                     const geom = new THREE.PlaneGeometry(175, 145, segX, segZ);
                     geom.rotateX(-Math.PI * 0.5);
 
-                    // Dual-layer mesh: solid paper-green mask + crisp ink wireframe + orange peak points
+                    // Terrain mesh and wireframe
                     const baseMat = new THREE.MeshBasicMaterial({
                         color: 0xd6dec8,
                         transparent: true,
@@ -684,7 +670,7 @@
                     const wireMesh = new THREE.Mesh(geom, wireMat);
                     scene.add(wireMesh);
 
-                    // Orange survey points on vertices
+                    // Vertex dots
                     const ptsMat = new THREE.PointsMaterial({
                         color: 0xff713c,
                         size: 2.4,
@@ -694,7 +680,7 @@
                     const ptsMesh = new THREE.Points(geom, ptsMat);
                     scene.add(ptsMesh);
 
-                    // Swap in WebGL canvas seamlessly
+                    // Swap to WebGL canvas
                     stopActiveTerrainLoop();
                     topoContainer.replaceChild(webglCanvas, canvas);
                     usingThree = true;
@@ -796,14 +782,12 @@
                     startActiveTerrainLoop();
                 })
                 .catch(() => {
-                    // Offline, blocked CDN, or software-only WebGL: built-in 3D projection engine continues running smoothly
+                    // Fallback to 2D canvas engine if WebGL or CDN fails
                 });
         }
     }
 
-    /* ==========================================================================
-       2. 3D WIREFRAME FIELD HORIZON (Field Experience Section)
-       ========================================================================== */
+    // Experience section background waves
     function initFieldRecordCanvas() {
         const section = document.querySelector('.field-record');
         if (!section) return;
@@ -908,7 +892,7 @@
             ctx.strokeStyle = '#b9d1bf';
             ctx.lineWidth = 1;
 
-            // Single batched path for all 9 waves (9x fewer Canvas 2D draw calls)
+            // Batch all wave lines into one draw call
             ctx.beginPath();
             for (let l = 0; l < lines; l++) {
                 const yBase = yBases[l];
@@ -937,9 +921,7 @@
         }
     }
 
-    /* ==========================================================================
-       3. MAGNETIC COMPASS & 3D PORTRAIT TILT
-       ========================================================================== */
+    // Compass and portrait tilt
     function initCompassAndTilt() {
         const plate = document.querySelector('.portrait-plate');
         const print = document.querySelector('.portrait-print');
@@ -947,7 +929,7 @@
         const needle = document.querySelector('.compass-needle');
         if (!plate || !compass || !needle) return;
 
-        // Add live bearing badge below compass
+        // Bearing label below compass
         const bearingBadge = document.createElement('span');
         bearingBadge.className = 'compass-bearing';
         bearingBadge.setAttribute('aria-hidden', 'true');
@@ -1009,7 +991,7 @@
             scheduleCompass();
         }, { passive: true });
 
-        // 3D Tilt on Portrait Print when hovering over Portrait Plate (rAF-coalesced)
+        // Portrait hover tilt
         if (print && !prefersReducedMotion) {
             let tiltRafId = 0;
             let pendingTiltX = 0;
@@ -1053,7 +1035,7 @@
 
             needle.style.transform = `rotate(${currentAngle.toFixed(2)}deg)`;
 
-            // Normalize 0-359 for cardinal readout only when integer degree changes
+            // Update cardinal label when degree changes
             const normDeg = Math.round(((currentAngle % 360) + 360) % 360);
             if (normDeg !== lastNormDeg) {
                 lastNormDeg = normDeg;
@@ -1067,11 +1049,9 @@
         }
     }
 
-    /* ==========================================================================
-       4. TELEMETRY ODOMETERS & SCROLL REVEAL ANIMATIONS
-       ========================================================================== */
+    // Scroll progress, counters, and reveals
     function initTelemetryAndReveals() {
-        // Scroll progress indicator in sticky header
+        // Header scroll progress bar
         const header = document.querySelector('.site-header');
         if (header) {
             const prog = document.createElement('div');
@@ -1097,7 +1077,7 @@
             }, { passive: true });
         }
 
-        // Add subtle visual meter to Research Evaluation Card without changing its text
+        // Research score progress bar
         const studyResults = document.querySelector('.study-results');
         const studyScore = document.querySelector('.study-score');
         if (studyResults && studyScore) {
@@ -1108,7 +1088,7 @@
             studyScore.insertAdjacentElement('afterend', meter);
         }
 
-        // Animate 80 Hours on site & 4.50 / 5 Study Score on scroll into view
+        // Count-up animation for hours and score
         const hoursEl = document.querySelector('.field-record__hours strong');
         if (hoursEl && !prefersReducedMotion) {
             const targetHours = 80;
@@ -1153,7 +1133,7 @@
             studyResults.classList.add('is-visible');
         }
 
-        // Scroll reveal for cards & ledger rows
+        // Fade-in on scroll
         const revealTargets = document.querySelectorAll(
             '.project, .field-record__body, .research-copy, .study-results, .training-record tbody tr'
         );
@@ -1172,7 +1152,7 @@
 
         revealTargets.forEach((el) => revealObs.observe(el));
 
-        // Mobile single-row left-to-right marquee for .toolkit
+        // Clone toolkit items for mobile marquee
         const toolkitList = document.querySelector('.toolkit-inner ul');
         if (toolkitList && !toolkitList.querySelector('.toolkit-clone')) {
             const origItems = Array.from(toolkitList.children);
@@ -1185,16 +1165,14 @@
         }
     }
 
-    /* ==========================================================================
-       5. PROJECT FILTERING & 3D CARD INTERACTION
-       ========================================================================== */
+    // Project filtering and expand toggle
     function initProjectFilters() {
         const projectsSection = document.querySelector('#projects');
         const projectGrid = document.querySelector('.project-grid');
         const projects = Array.from(document.querySelectorAll('.project'));
         if (!projectsSection || !projectGrid || projects.length === 0) return;
 
-        // Build non-destructive filter bar above project grid
+        // Insert filter toolbar above grid
         const controls = document.createElement('div');
         controls.className = 'project-controls';
         controls.innerHTML = `
@@ -1210,7 +1188,7 @@
 
         const filterBtns = Array.from(controls.querySelectorAll('.filter-btn'));
 
-        // Assign unique view-transition-name to each project card for smooth View Transitions morphing
+        // View transition names per card
         projects.forEach((card, idx) => {
             card.style.viewTransitionName = `project-card-${idx}`;
         });
@@ -1229,7 +1207,7 @@
             return group.some((token) => lower === token || lower.includes(token));
         }
 
-        // 1 full-width featured flagship + 1 balanced row of 3 cards on initial load
+        // Show 1 featured card + 3 cards by default
         const INITIAL_VISIBLE = 4;
         let currentFilter = 'all';
         let isExpanded = projects.length <= INITIAL_VISIBLE;
@@ -1315,7 +1293,7 @@
             updateFilterDOM('all');
         }
 
-        // Clicking a tag inside a project card toggles filtering by that tag
+        // Filter when clicking a card tag
         projects.forEach((card) => {
             const cardTags = Array.from(card.querySelectorAll('.tags li')).map((li) => li.textContent.trim());
             const isMobileCard = cardTags.some((t) => t === 'Android' || t === 'SQLite');
@@ -1332,9 +1310,7 @@
         });
     }
 
-    /* ==========================================================================
-       5B. CERTIFICATES & SEMINARS INLINE EXPAND / COLLAPSE TOGGLE
-       ========================================================================== */
+    // Training table expand toggle
     function initTrainingToggle() {
         const ledger = document.querySelector('.training-record__ledger');
         if (!ledger) return;
@@ -1393,9 +1369,7 @@
         renderRows();
     }
 
-    /* ==========================================================================
-       6. CERTIFICATE VIEWER ZOOM & PAN ENHANCEMENT
-       ========================================================================== */
+    // Certificate viewer zoom
     function initCertificateZoom() {
         const viewers = document.querySelectorAll('.certificate-viewer');
         viewers.forEach((viewer) => {
@@ -1404,13 +1378,13 @@
             const img = viewer.querySelector('img');
             if (!toolbar || !closeBtn || !img) return;
 
-            // Wrap image in a scrollable stage for smooth zoom/pan without altering img attributes
+            // Wrap image in scrollable zoom stage
             const stage = document.createElement('div');
             stage.className = 'cert-stage';
             img.parentNode.insertBefore(stage, img);
             stage.appendChild(img);
 
-            // Add Zoom toggle button next to Close button
+            // Add zoom button next to close
             const actionsWrap = document.createElement('div');
             actionsWrap.className = 'certificate-actions';
             const zoomBtn = document.createElement('button');
@@ -1449,7 +1423,7 @@
             });
         });
 
-        // #6: Native View Transitions on Certificate Modal open/close triggers
+        // Use View Transitions for certificate popovers
         if (typeof document.startViewTransition === 'function' && !prefersReducedMotion) {
             document.querySelectorAll('[popovertarget^="certificate-"]').forEach((btn) => {
                 btn.addEventListener('click', (e) => {
@@ -1477,20 +1451,18 @@
         }
     }
 
-    /* ==========================================================================
-       7. FIELD DOSSIER COMMAND PALETTE (Ctrl+K / Cmd+K) & TOAST
-       ========================================================================== */
+    // Command palette (Ctrl+K) and header audio switcher
     function initCommandPalette() {
         const headerInner = document.querySelector('.header-inner');
         const contactBtn = document.querySelector('.header-contact');
         if (!headerInner || !contactBtn) return;
 
-        // Wrap header audio switcher, command trigger & contact cleanly
+        // Group header actions
         const actions = document.createElement('div');
         actions.className = 'header-actions';
         contactBtn.parentNode.insertBefore(actions, contactBtn);
 
-        // Soundpack Switcher & Mute Control (Header)
+        // Soundpack menu
         let closeAudioMenu = () => {};
         const audioEngine = window.FieldAudio || null;
         if (audioEngine) {
@@ -1700,7 +1672,7 @@
             });
         }
 
-        // Build Command Modal DOM
+        // Modal markup
         const backdrop = document.createElement('div');
         backdrop.className = 'cmd-palette-backdrop';
         backdrop.setAttribute('role', 'dialog');
@@ -1801,9 +1773,7 @@
         });
     }
 
-    /* ==========================================================================
-       8. LENIS SMOOTH INERTIA SCROLLING + SCROLL-VELOCITY TYPOGRAPHY SKEW
-       ========================================================================== */
+    // Smooth scrolling (Lenis) and heading velocity skew
     const scrollBridge = {
         getVelocity: () => 0,
         scrollTo: (target, options = {}) => {
@@ -1828,13 +1798,12 @@
         let lastTime = performance.now();
         let rawVelocity = 0;
 
-        // Virtual monotonic clock for Lenis so waking the idle RAF loop after a pause
-        // never feeds Lenis a multi-second deltaTime spike (which snaps the first wheel notch)
+        // Monotonic timer so Lenis doesn't jump after idle pauses
         let lastRafTime = 0;
         let lenisClock = 1000;
         let frameStepMs = 16.667;
 
-        // Spring physics state for typography skew & optical stretch
+        // Heading skew spring state
         let currentSkew = 0;
         let skewVelocity = 0;
         let currentShear = 0;
@@ -1897,7 +1866,7 @@
                 wheelMultiplier: 1.0,
                 touchMultiplier: 1.5
             });
-            // Seed Lenis's internal timestamp to match our virtual clock
+            // Sync Lenis clock
             lenisInstance.raf(lenisClock);
 
             scrollBridge.scrollTo = (target, options = {}) => {
@@ -1911,12 +1880,12 @@
                 }
             };
 
-            // Prevent Lenis from hijacking scroll inside scrollable popovers/command list/audio menu
+            // Allow native scroll inside popovers and menus
             document.querySelectorAll('.cert-stage, .cmd-list, .audio-menu').forEach((el) => {
                 el.setAttribute('data-lenis-prevent', '');
             });
 
-            // Intercept internal anchor links for silky Lenis scrollTo transitions
+            // Smooth scroll for anchor links
             document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
                 anchor.addEventListener('click', (e) => {
                     const href = anchor.getAttribute('href');
@@ -1935,7 +1904,7 @@
             });
         }
 
-        // Initialize immediately if UMD script loaded, otherwise fallback to ESM import
+        // Use UMD build if loaded, otherwise import ESM
         if (typeof window.Lenis === 'function') {
             setupLenis(window.Lenis);
         } else {
@@ -1944,7 +1913,7 @@
                 .catch(() => {});
         }
 
-        // Wake loop on user scroll/wheel/touch/key input
+        // Wake animation loop on scroll input
         window.addEventListener('wheel', () => wakeScrollLoop(600), { passive: true });
         window.addEventListener('touchstart', () => wakeScrollLoop(600), { passive: true });
         window.addEventListener('touchmove', () => wakeScrollLoop(600), { passive: true });
@@ -1954,7 +1923,7 @@
             }
         }, { passive: true });
 
-        // Track native scroll velocity as fallback if offline
+        // Fallback scroll velocity when offline
         window.addEventListener('scroll', () => {
             wakeScrollLoop(450);
             if (lenisInstance) return;
@@ -1973,7 +1942,7 @@
             }
         });
 
-        // Spring-damped RAF loop for Scroll-Velocity Typography Skew & Lenis tick (sleeps when settled)
+        // Scroll skew and Lenis rAF loop
         function rafLoop(time) {
             scrollRafId = 0;
             if (perfState.hidden) {
@@ -1999,12 +1968,12 @@
                 rawVelocity *= 0.86;
             }
 
-            // Target skew (-4.2deg to +4.2deg) & vertical optical stretch
+            // Clamp skew and stretch
             const targetSkew = Math.max(-4.2, Math.min(4.2, rawVelocity * 0.12));
             const targetShear = Math.max(-1.8, Math.min(1.8, -rawVelocity * 0.05));
             const targetStretch = 1 + Math.min(0.055, Math.abs(rawVelocity) * 0.0014);
 
-            // Spring physics with subtle elastic rebound for skew
+            // Spring damping for skew
             const force = (targetSkew - currentSkew) * 0.16;
             skewVelocity = (skewVelocity + force) * 0.76;
             currentSkew += skewVelocity;
@@ -2050,11 +2019,9 @@
         }
     }
 
-    /* ==========================================================================
-       9. TACTILE MICRO-INTERACTIONS (Magnetic Pull, Drafting Cursor & Soundscape)
-       ========================================================================== */
+    // Magnetic buttons, custom cursor, and click sounds
     function initTactileMicroInteractions() {
-        // 1. Elastic Magnetic Pull & Precision Drafting Cursor (skipped on reduced motion)
+        // Magnetic buttons and desktop cursor
         if (!prefersReducedMotion) {
             const magneticSelectors = [
                 '.button',
@@ -2123,7 +2090,7 @@
                 });
             });
 
-            // 2. Precision Drafting Crosshair Cursor Follower (Desktop Fine Pointer)
+            // Custom crosshair cursor on desktop
             if (window.matchMedia('(pointer: fine)').matches) {
                 const cursor = document.createElement('div');
                 cursor.className = 'drafting-cursor';
@@ -2195,7 +2162,7 @@
             }
         }
 
-        // 3. Multi-Soundpack Tactile Soundscape & Cartographic Click Ripple
+        // Click sounds and tap ripple
         const tapInteractiveSelector = 'a, button, summary, input, .tags li, .compass, .portrait-plate';
         const bespokeSoundSelector = [
             '.portrait-plate',
@@ -2223,7 +2190,7 @@
             const hasBespokeSound = Boolean(target && target.closest && target.closest(bespokeSoundSelector));
             const isMobileOrTouch = e.pointerType === 'touch' || window.matchMedia('(max-width: 47rem), (pointer: coarse)').matches;
 
-            // On mobile / touchscreens, ignore normal background touches (like scrolling)
+            // Ignore non-interactive taps on touch devices
             if (isMobileOrTouch && !isInteractive) return;
 
             if (!hasBespokeSound) {
@@ -2241,7 +2208,7 @@
             }
         }, { passive: true });
 
-        // Subtle desktop hover micro-detents on interactive elements (plays only after first user gesture)
+        // Subtle hover ticks on desktop
         if (window.matchMedia('(pointer: fine)').matches) {
             const hoverDetentSelector = 'a, button, summary, .tags li, .vernier-waypoint';
             let lastHoveredControl = null;
@@ -2265,16 +2232,14 @@
         }
     }
 
-    /* ==========================================================================
-       10. ATMOSPHERIC POLISH (Archival Paper Grain + Chameleon Sticky Header)
-       ========================================================================== */
+    // Paper grain overlay and dark/light header state
     function initAtmosphericPolish() {
-        // #4: Subtle Archival Paper Grain
+        // Paper grain overlay
         const atmosphere = document.createElement('div');
         atmosphere.className = 'paper-atmosphere';
         atmosphere.setAttribute('aria-hidden', 'true');
 
-        // Pre-bake 180x180 archival paper grain tile once (replaces live SVG feTurbulence filter)
+        // Generate 180x180 noise tile once
         try {
             const grainSize = 180;
             const grainCanvas = document.createElement('canvas');
@@ -2295,12 +2260,12 @@
                 atmosphere.style.backgroundImage = `url(${dataUrl})`;
             }
         } catch (_) {
-            // Fallback gracefully if canvas is unavailable
+            // Skip if canvas isn't available
         }
 
         document.body.appendChild(atmosphere);
 
-        // #7: Chameleon Dark / Light Sticky Header over Dark Sections (.toolkit, #experience, #contact)
+        // Switch header theme over dark sections
         const header = document.querySelector('.site-header');
         const darkSections = Array.from(document.querySelectorAll('.toolkit, .field-record, .footer'));
         if (!header || darkSections.length === 0) return;
@@ -2356,11 +2321,9 @@
         }
     }
 
-    /* ==========================================================================
-       11. IMAGE PREFETCHING, DECODE REVEAL & SERVICE WORKER CACHING
-       ========================================================================== */
+    // Image decode reveal, prefetching, and service worker
     function initImageCachingAndPrefetch() {
-        // Smooth decode reveal for project and certificate images that aren't cached yet
+        // Fade in uncached images after decode
         document.querySelectorAll('.browser-frame img, .certificate-viewer img').forEach((img) => {
             if (img.complete && img.naturalWidth > 0) {
                 img.classList.add('is-loaded');
@@ -2391,7 +2354,7 @@
             preImg.src = src;
         }
 
-        // Pre-warm certificate image immediately on hover/focus of its trigger button
+        // Preload certificate image on hover/focus
         document.querySelectorAll('[popovertarget^="certificate-"]').forEach((btn) => {
             const targetId = btn.getAttribute('popovertarget');
             const viewer = targetId ? document.getElementById(targetId) : null;
@@ -2406,7 +2369,7 @@
             btn.addEventListener('focus', warm, { once: true, passive: true });
         });
 
-        // Idle background prefetch for certificate popovers (skipped on Data Saver)
+        // Idle prefetch for certificate images
         const scheduleIdlePrefetch = () => {
             if (navigator.connection && navigator.connection.saveData) return;
             const run = () => {
@@ -2428,7 +2391,7 @@
             window.addEventListener('load', scheduleIdlePrefetch, { once: true });
         }
 
-        // Register Service Worker for instant repeat-visit & offline asset caching
+        // Register service worker
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -2436,9 +2399,7 @@
         }
     }
 
-    /* ==========================================================================
-       12. CARTOGRAPHIC VERNIER & ALTIMETER CUSTOM SCROLLBAR
-       ========================================================================== */
+    // Custom desktop scrollbar
     function initCustomScrollbar() {
         const root = document.documentElement;
         const desktopQuery = window.matchMedia('(pointer: fine) and (min-width: 47.01rem)');
@@ -2461,7 +2422,7 @@
 
         if (sections.length === 0) return;
 
-        // Build Vernier Scrollbar DOM
+        // Build scrollbar markup
         const scrollbar = document.createElement('aside');
         scrollbar.className = 'vernier-scrollbar';
         scrollbar.setAttribute('role', 'scrollbar');
@@ -2703,7 +2664,7 @@
             const nextReadoutY = `${readoutY.toFixed(2)}px`;
             const nextProgress = ratio.toFixed(4);
 
-            // Apply transforms directly to leaf elements (avoids parent CSS-variable subtree recalculation)
+            // Update thumb and progress transforms directly
             if (nextThumbY !== lastThumbY) {
                 lastThumbY = nextThumbY;
                 if (thumbEl) thumbEl.style.transform = `translate3d(0, ${nextThumbY}, 0)`;
@@ -2726,7 +2687,7 @@
                 if (progressEl) progressEl.style.transform = `scaleY(${nextProgress})`;
             }
 
-            // Telemetry percentage & simulated depth/elevation readout
+            // Update percentage and elevation text
             const pct = Math.round(ratio * 100);
             if (pct !== lastPct) {
                 lastPct = pct;
@@ -2742,7 +2703,7 @@
                     : `DP -${String(Math.abs(elevMeters)).padStart(3, '0')}M`;
             }
 
-            // Active waypoint detection based on reading line
+            // Active section marker
             const docProbeY = scrollY + cachedViewH * 0.35;
             let activeWp = waypoints[0];
             if (scrollY >= maxScroll - 24) {
@@ -2763,7 +2724,7 @@
                 });
             }
 
-            // Chameleon dark-surface contrast check using cached section bounds (only mutate on state change)
+            // Invert scrollbar colors over dark sections
             const thumbDark = isDocYDark(scrollY + railTop + topY + renderedHeight * 0.5);
             if (thumbDark !== lastThumbDark) {
                 lastThumbDark = thumbDark;
@@ -2861,7 +2822,7 @@
             }
         }, { passive: true });
 
-        // Direct manipulation: Thumb drag & Track click-to-seek
+        // Drag and click-to-seek on track
         rail.addEventListener('pointerdown', (e) => {
             if (!isEnabled || e.button !== 0) return;
             if (e.target && e.target.closest && e.target.closest('.vernier-waypoint')) return;
@@ -2941,7 +2902,7 @@
         rail.addEventListener('pointerup', finishDrag);
         rail.addEventListener('pointercancel', finishDrag);
 
-        // Layout updates on resize, content filtering, fonts load, or mode switch
+        // Recalculate on layout changes
         const refreshLayout = () => {
             measureLayout();
             if (isEnabled) {
@@ -2965,9 +2926,7 @@
         renderScrollbar(performance.now(), true);
     }
 
-    /* ==========================================================================
-       10. PANORAMIC HALFTONE FOOTER HORIZON (Stipple Coastal Observatory)
-       ========================================================================== */
+    // Footer halftone horizon canvas
     function initFooterHorizon() {
         const container = document.querySelector('.footer-horizon');
         const canvas = container ? container.querySelector('.footer-horizon-canvas') : null;
@@ -2976,7 +2935,7 @@
         const ctx = canvas.getContext('2d', { alpha: true });
         if (!ctx) return;
 
-        // 4x4 Bayer ordered dithering threshold matrix (0..1) for organic stipple falloff
+        // 4x4 Bayer dithering matrix
         const bayer4 = new Float32Array([
             0 / 16, 8 / 16, 2 / 16, 10 / 16,
             12 / 16, 4 / 16, 14 / 16, 6 / 16,
@@ -2984,7 +2943,7 @@
             15 / 16, 7 / 16, 13 / 16, 5 / 16
         ]);
 
-        // Smooth hash noise for organic cliff & ridge detail
+        // Value noise for terrain edges
         function hash1(n) {
             const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
             return s - Math.floor(s);
@@ -3012,7 +2971,7 @@
         let rows = 0;
         let dotCount = 0;
 
-        // Precomputed static scene buffers (zero trig/terrain math per frame!)
+        // Precomputed scene buffers
         let posX = new Float32Array(0);
         let posY = new Float32Array(0);
         let baseLum = new Float32Array(0);
@@ -3022,13 +2981,13 @@
         let waterDepth = new Float32Array(0);
         let waterRefl = new Float32Array(0);
 
-        // Cached lighthouse anchor in CSS pixels
+        // Lighthouse anchor coordinates
         let towerX = 0;
         let lanternY = 0;
         let shoreY = 0;
         let maxR = 2.4;
 
-        // Pre-allocated render buckets (5 draw calls total per frame!)
+        // Dot draw buckets (5 fill colors)
         let bucketX = [new Float32Array(0), new Float32Array(0), new Float32Array(0), new Float32Array(0), new Float32Array(0)];
         let bucketY = [new Float32Array(0), new Float32Array(0), new Float32Array(0), new Float32Array(0), new Float32Array(0)];
         let bucketR = [new Float32Array(0), new Float32Array(0), new Float32Array(0), new Float32Array(0), new Float32Array(0)];
@@ -3046,7 +3005,7 @@
             return v < 0 ? 0 : (v > 1 ? 1 : v);
         }
 
-        // Far archipelago mountain range (dramatic sculpted peaks evoking Panay & Guimaras)
+        // Background mountain range
         function getFarRidgeV(u) {
             const p0 = Math.exp(-Math.pow((u - 0.04) / 0.11, 2)) * 0.12;
             const p1 = Math.exp(-Math.pow((u - 0.22) / 0.14, 2)) * 0.23;
@@ -3057,7 +3016,7 @@
             return 0.70 - (p0 + p1 + p2 + p3 + p4) + crag;
         }
 
-        // Midground sweeping coastal ridge (left-to-center rolling hills)
+        // Midground ridge
         function getMidRidgeV(u) {
             const h1 = Math.exp(-Math.pow((u - 0.13) / 0.15, 2)) * 0.095;
             const h2 = Math.exp(-Math.pow((u - 0.33) / 0.17, 2)) * 0.115;
@@ -3066,10 +3025,10 @@
             return 0.718 - (h1 + h2 + h3) + detail;
         }
 
-        // Foreground terraced headland supporting the monumental survey lighthouse
+        // Foreground cliff under lighthouse
         function getHeadlandV(u, tU) {
             const d = u - tU;
-            // Dramatic sculpted seaward cliff rising from center-left to plateau under the tower
+            // Cliff slope leading up to tower plateau
             const mainBluff = d < 0 ? Math.exp(-Math.pow(d / 0.145, 2)) : Math.exp(-Math.pow(d / 0.29, 2));
             const plateau = Math.exp(-Math.pow(d / 0.055, 2)) * 0.024;
             const rightShoulder = Math.exp(-Math.pow((u - (tU + 0.15)) / 0.13, 2)) * 0.095;
@@ -3089,7 +3048,7 @@
             canvas.height = Math.round(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            // Fine risograph halftone pitch so architectural details read razor-sharp
+            // Halftone grid spacing
             cell = width < 540 ? 4.0 : (width < 980 ? 4.4 : 4.75);
             if (perfState.lowPower) cell *= 1.24;
             rowStep = cell * 0.866;
@@ -3118,7 +3077,7 @@
             towerX = tU * width;
             shoreY = 0.72 * height;
 
-            // Bold, monumental lighthouse proportions (aspect-locked to height)
+            // Lighthouse dimensions
             const headBaseV = getHeadlandV(tU, tU);
             const towerBaseY = (headBaseV + 0.022) * height;
             const towerTopY = Math.max(0.32 * height, towerBaseY - 0.255 * height);
@@ -3151,14 +3110,14 @@
                     posY[idx] = y;
                     bayerVal[idx] = bayer4[((r & 3) << 2) | (c & 3)];
 
-                    // Smooth top dissolve factor (0 at top -> 1 by v=0.28)
+                    // Top fade factor
                     const topFade = clamp01((v - 0.03) / 0.25);
 
                     let lum = 0;
                     let warm = 0;
                     let kind = 0;
 
-                    // Water surface (below shoreY)
+                    // Water below shoreline
                     if (y >= shoreY) {
                         kind = 4;
                         const depth = clamp01((y - shoreY) / (height - shoreY));
@@ -3171,9 +3130,9 @@
                         const reflMask = depth < landH * 1.15 ? (1 - depth / (landH * 1.15 + 0.001)) : 0;
                         waterRefl[idx] = reflMask;
 
-                        // Subtle ambient coastal water stipple
+                        // Water stipple
                         lum = 0.13 + depth * 0.18 + reflMask * 0.19;
-                        // Shoreline crisp foam/glint line
+                        // Shoreline highlight
                         if (depth < 0.042) {
                             const shoreGlint = (1 - depth / 0.042);
                             lum += shoreGlint * 0.48;
@@ -3187,19 +3146,19 @@
                         continue;
                     }
 
-                    // 1. Sculptural Coastal Survey Lighthouse / Observatory (frontmost)
+                    // Lighthouse tower
                     const dxT = x - towerX;
                     const absDxT = Math.abs(dxT);
                     let hitTower = false;
 
-                    // Finial spire needle
+                    // Spire
                     if (y >= spireTopY && y < domeTopY && absDxT <= 0.0065 * height) {
                         hitTower = true;
                         const spireT = clamp01((y - spireTopY) / (domeTopY - spireTopY));
                         lum = 0.45 + spireT * 0.48;
                         warm = 0.35;
                     }
-                    // Hemispherical Cupola Dome
+                    // Dome
                     else if (y >= domeTopY && y < towerTopY - galleryH - lanternH) {
                         const domeT = clamp01((y - domeTopY) / (towerTopY - galleryH - lanternH - domeTopY));
                         const domeHalfW = lanternHalfW * 1.12 * Math.sqrt(Math.max(0, 1 - (1 - domeT) * (1 - domeT)));
@@ -3211,7 +3170,7 @@
                             warm = clamp01(0.22 + (1 - domeT) * 0.18 - nx * 0.14);
                         }
                     }
-                    // Glass Lantern Room (radiant warm beacon core with crisp vertical mullions)
+                    // Lantern room
                     else if (y >= towerTopY - galleryH - lanternH && y < towerTopY - galleryH) {
                         if (absDxT <= lanternHalfW) {
                             hitTower = true;
@@ -3222,7 +3181,7 @@
                             warm = clamp01(0.90 * core - mullion * 0.35 + 0.1);
                         }
                     }
-                    // Cantilevered Observation Gallery Ring & Rail
+                    // Gallery deck and rail
                     else if (y >= towerTopY - galleryH && y < towerTopY) {
                         if (absDxT <= galleryHalfW) {
                             hitTower = true;
@@ -3233,7 +3192,7 @@
                             warm = clamp01(0.42 * (1 - deckT));
                         }
                     }
-                    // Tapered Cylindrical Masonry Shaft + Stone Plinth Base
+                    // Tower shaft and base
                     else if (y >= towerTopY && y <= towerBaseY) {
                         const shaftT = clamp01((y - towerTopY) / Math.max(1, towerBaseY - towerTopY));
                         const isPlinth = y >= towerBaseY - basePlinthH;
@@ -3242,21 +3201,21 @@
                             hitTower = true;
                             const nx = dxT / Math.max(1, halfW);
                             const nz = Math.sqrt(Math.max(0, 1 - nx * nx));
-                            // Sculptural 3D cylinder lighting: bright left-front face, deep curved pine shadow right
+                            // Cylinder shading
                             let cyl = 0.26 + nz * 0.48 - nx * 0.46;
-                            // Crisp architectural shadow directly under the cantilevered gallery deck
+                            // Shadow under gallery deck
                             if (shaftT < 0.12) {
                                 cyl *= 0.32 + (shaftT / 0.12) * 0.68;
                             }
-                            // Horizontal masonry band ribs
+                            // Horizontal bands
                             const band = Math.sin(shaftT * Math.PI * 10);
                             if (band > 0.82) cyl += 0.10;
                             if (isPlinth && y < towerBaseY - basePlinthH + 4) cyl += 0.16;
 
-                            // Warm lantern down-spill near top of shaft
+                            // Lantern spill light
                             const spill = Math.exp(-shaftT * 3.4) * Math.max(0, nz);
 
-                            // Illuminated vertical observatory windows on the lit face
+                            // Lit windows
                             const inWinX = Math.abs(nx + 0.18) < 0.13;
                             const inWinY = Math.abs(shaftT - 0.34) < 0.055 || Math.abs(shaftT - 0.62) < 0.055;
                             if (inWinX && inWinY) {
@@ -3277,7 +3236,7 @@
                         continue;
                     }
 
-                    // 2. Foreground Terraced Coastal Headland
+                    // Foreground headland
                     const headV = getHeadlandV(u, tU);
                     if (v >= headV) {
                         kind = 2;
@@ -3287,13 +3246,13 @@
                         const distToTower = Math.abs(u - tU);
                         const beaconWash = Math.exp(-distToTower * 6.0) * Math.exp(-dBelow * 12.0);
 
-                        // Topographic elevation contour terraces across the cliff face
+                        // Cliff contour bands
                         const strata = Math.sin(v * 64 + fbm1D(u * 11) * 1.5);
                         const terraceEdge = strata > 0.68 ? (strata - 0.68) * 1.25 : 0;
 
-                        // Crisp rim light along the headland ridge
+                        // Ridge rim light
                         const crestRim = Math.exp(-dBelow * 38.0) * 0.56;
-                        // Strong directional cliff shading (left-facing lit, right-facing dark shadowed)
+                        // Directional cliff shading
                         const slopeLight = clamp01(0.32 - slope * 0.58);
 
                         lum = clamp01(
@@ -3312,7 +3271,7 @@
                         continue;
                     }
 
-                    // 3. Midground Coastal Ridge (Left-Center)
+                    // Midground ridge
                     const midV = getMidRidgeV(u);
                     if (v >= midV) {
                         kind = 1;
@@ -3330,13 +3289,13 @@
                         continue;
                     }
 
-                    // 4. Distant Archipelago Mountain Range (Sculpted Faceted Ridges)
+                    // Distant mountains
                     const farV = getFarRidgeV(u);
                     if (v >= farV) {
                         kind = 1;
                         const dBelow = v - farV;
                         const slope = (getFarRidgeV(u + epsU) - getFarRidgeV(u - epsU)) / (2 * epsU);
-                        // Light coming from the lighthouse / upper-right-center direction
+                        // Rim light from upper right
                         const lightDir = u < tU ? 1 : -1;
                         const ridgeFacet = clamp01(0.28 + slope * lightDir * 0.78);
                         const rim = Math.exp(-dBelow * 44.0) * 0.38;
@@ -3350,7 +3309,7 @@
                         continue;
                     }
 
-                    // 5. Sky Mist & Smooth Radial Beacon Halo (no harsh blob edge)
+                    // Sky mist and beacon glow
                     kind = 0;
                     const dxL = (x - towerX) / height;
                     const dyL = (y - lanternY) / height;
@@ -3370,7 +3329,7 @@
             }
         }
 
-        // Interactive pointer & click sonar state
+        // Pointer and click wave state
         const pointer = {
             x: 0,
             y: 0,
@@ -3434,7 +3393,7 @@
 
             const t = prefersReducedMotion ? 1.8 : now * 0.001;
 
-            // Smooth pointer spring & strength fade
+            // Smooth pointer easing
             pointer.x += (pointer.targetX - pointer.x) * 0.14;
             pointer.y += (pointer.targetY - pointer.y) * 0.14;
             const targetStrength = pointer.active ? 1 : 0;
@@ -3449,7 +3408,7 @@
             const pulseBand = Math.max(26, height * 0.12);
             const pulseFade = hasPulse ? (1 - pulseAge / 2.8) : 0;
 
-            // Gentle meditative lighthouse beam sweeping diagonally across the upper-left sky mist
+            // Lighthouse beam sweep angle
             const beamAngle = -Math.PI + 0.14 + Math.sin(t * 0.30) * 0.09;
             const beamCos = Math.cos(beamAngle);
             const beamSin = Math.sin(beamAngle);
@@ -3475,11 +3434,11 @@
                 let warm = baseWarm[i];
                 const bayer = bayerVal[i];
 
-                // Dynamic Sky Lighthouse Beam & Breathing Aura
+                // Sky beam and glow
                 if (kind === 0) {
                     const dx = (x - towerX) * invH;
                     const dy = (y - lanternY) * invH;
-                    // Sweeping primary beam stretching gracefully to the left
+                    // Primary left beam
                     const along = dx * beamCos + dy * beamSin;
                     if (along > 0.03 && along < 2.6) {
                         const perp = Math.abs(-dx * beamSin + dy * beamCos);
@@ -3493,7 +3452,7 @@
                             warm = Math.max(warm, beamBoost * 1.15);
                         }
                     }
-                    // Opposing secondary back-beam toward the right horizon
+                    // Secondary right beam
                     const alongBack = -along;
                     if (alongBack > 0.03 && alongBack < 1.4) {
                         const perp = Math.abs(-dx * beamSin + dy * beamCos);
@@ -3511,7 +3470,7 @@
                         lum *= beaconBreath;
                     }
                 }
-                // Dynamic Water Surface: Perspective Swells & Shimmering Beacon Reflection Pillar
+                // Water waves and reflection
                 else if (kind === 4) {
                     const depth = waterDepth[i];
                     const persp = 0.25 + depth * 2.2;
@@ -3520,10 +3479,10 @@
                     const wave2 = Math.sin(wavePhase * 1.9 - x * 0.021 + t * 0.72) * 0.45;
                     const swell = (wave1 + wave2) * 0.5;
 
-                    // Horizontal glistening wave crests
+                    // Wave highlights
                     lum += swell * (0.09 + depth * 0.09);
 
-                    // Reflected shimmering lighthouse light column on the water
+                    // Beacon reflection column
                     const dxTower = Math.abs(x - towerX) * invH;
                     const pillarHalfW = 0.035 + depth * 0.19 + Math.abs(swell) * 0.04;
                     if (dxTower < pillarHalfW) {
@@ -3534,17 +3493,17 @@
                         warm = Math.max(warm, shimmer * 1.05);
                     }
 
-                    // Soft horizontal reflections across left coastal water
+                    // Coastal water reflections
                     if (waterRefl[i] > 0.05 && swell > 0.15) {
                         lum += waterRefl[i] * swell * 0.14;
                     }
                 }
-                // Subtle lantern breathing on the tower lantern core
+                // Subtle lantern pulse
                 else if (kind === 3 && warm > 0.7) {
                     lum = clamp01(lum * (0.94 + Math.sin(t * 2.2) * 0.06));
                 }
 
-                // Interactive Pointer Drafting-Lamp Illumination
+                // Pointer hover glow
                 if (hasPointer) {
                     const dxp = x - pointer.x;
                     const dyp = y - pointer.y;
@@ -3557,7 +3516,7 @@
                     }
                 }
 
-                // Interactive Click Halftone Sonar Wave
+                // Click pulse ring
                 if (hasPulse) {
                     const dxp = x - pointer.pulseX;
                     const dyp = y - pointer.pulseY;
@@ -3573,18 +3532,17 @@
                 if (lum <= 0.025) continue;
                 if (lum > 1) lum = 1;
 
-                // Ordered Bayer stipple threshold for low-luminance mist & shadow edges
-                // Ensures smooth airy dissolution into the #193c32 footer fade above!
+                // Bayer stipple threshold for top fade
                 if (lum < 0.26) {
                     const norm = lum / 0.26;
                     if (norm < bayer * 0.95) continue;
                 }
 
-                // Radius modulation (true halftone dot sizing)
+                // Dot radius from luminance
                 const radius = (0.18 + Math.pow(lum, 0.86) * 0.82) * maxR;
                 if (radius < 0.38) continue;
 
-                // Smooth Bayer-dithered bucket transitions (eliminates any hard color contour rings!)
+                // Dithered color bucket index
                 const ditherWarm = warm + (bayer - 0.5) * 0.16;
                 const ditherLum = lum + (bayer - 0.5) * 0.12;
                 let bIdx = 0;
@@ -3606,7 +3564,7 @@
                 bucketR[bIdx][k] = radius;
             }
 
-            // Flush 5 batched draw calls
+            // Draw batched dot buckets
             for (let b = 0; b < 5; b++) {
                 const count = bucketLen[b];
                 if (count === 0) continue;
@@ -3617,7 +3575,7 @@
                 ctx.fillStyle = BUCKET_COLORS[b];
                 ctx.beginPath();
                 if (b === 4) {
-                    // Crisp 45-degree diamond pips for safety-orange survey glints & beacon core
+                    // Diamond dots for orange highlights
                     for (let k = 0; k < count; k++) {
                         const x = bx[k];
                         const y = by[k];
@@ -3629,7 +3587,7 @@
                         ctx.closePath();
                     }
                 } else {
-                    // Organic circular halftone dots for terrain, architecture, mist & water
+                    // Circular dots for everything else
                     for (let k = 0; k < count; k++) {
                         const x = bx[k];
                         const y = by[k];
@@ -3695,9 +3653,7 @@
         });
     }
 
-    /* ==========================================================================
-       INITIALIZE ALL MODULES ON DOM READY
-       ========================================================================== */
+    // Init on DOM ready
     function init() {
         initHero3DTopography();
         initFieldRecordCanvas();

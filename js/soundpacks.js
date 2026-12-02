@@ -1,11 +1,4 @@
-/**
- * Field Notes Tactile Audio Engine — Curated Multi-Soundpack Synthesizer
- * Zero-dependency Web Audio API procedural soundpacks:
- * 1. mechanical — Field Mechanical (tactile switches, brass detents & drafting foley)
- * 2. glass      — Soft Glass (minimal crystalline micro-pops & airy UI tones)
- * 3. marimba    — Warm Marimba (organic rosewood bars, felt mallet & gentle foley)
- * 4. analog     — Analog Console (warm filtered subtractive plucks & studio telemetry)
- */
+// Web Audio UI soundpacks (mechanical, glass, marimba, analog)
 (() => {
     'use strict';
 
@@ -69,7 +62,7 @@
     window.addEventListener('pointerdown', markUnlocked, { capture: true, passive: true, once: true });
     window.addEventListener('keydown', markUnlocked, { capture: true, passive: true, once: true });
 
-    // Restore persisted user preferences safely
+    // Load saved sound preferences
     try {
         const savedPack = localStorage.getItem(STORAGE_PACK_KEY);
         if (savedPack && PACK_IDS.has(savedPack)) {
@@ -80,7 +73,7 @@
             isMuted = true;
         }
     } catch (_) {
-        // Ignore storage restrictions (private mode / embedded webview)
+        // Ignore storage errors
     }
 
     function ensureContext() {
@@ -150,7 +143,7 @@
         return buffer;
     }
 
-    // Subtle organic pitch jitter so consecutive UI triggers never feel robotic
+    // Slight pitch variation per trigger
     function jitter(amount = 0.025) {
         return 1 + (Math.random() * 2 - 1) * amount;
     }
@@ -241,14 +234,11 @@
         src.start(start, offset, duration + 0.01);
     }
 
-    /* ======================================================================
-       SOUNDPACK 1: FIELD MECHANICAL
-       Crisp tactile switches, Leica-style brass detents & drafting foley
-       ====================================================================== */
+    // Mechanical soundpack
     const mechanicalPack = {
         click(ctx, now) {
             const j = jitter(0.03);
-            // Crisp mechanical keycap snap transient
+            // Keycap click
             noiseBurst(ctx, {
                 color: 'white',
                 start: now,
@@ -259,7 +249,7 @@
                 filterFreq: 2650 * j,
                 filterQ: 2.1
             });
-            // Tactile housing thock
+            // Switch body tone
             tone(ctx, {
                 type: 'triangle',
                 freqStart: 215 * j,
@@ -269,7 +259,7 @@
                 attack: 0.001,
                 gain: 0.32
             });
-            // Tiny metallic spring ping
+            // Spring ping
             tone(ctx, {
                 type: 'sine',
                 freqStart: 3700 * j,
@@ -283,7 +273,7 @@
 
         tap(ctx, now) {
             const j = jitter(0.04);
-            // Soft drafting-paper / desk tap
+            // Soft tap
             noiseBurst(ctx, {
                 color: 'pink',
                 start: now,
@@ -307,7 +297,7 @@
 
         hover(ctx, now) {
             const j = jitter(0.04);
-            // Hair-fine escapement tick
+            // Hover tick
             noiseBurst(ctx, {
                 color: 'white',
                 start: now,
@@ -363,7 +353,7 @@
         },
 
         modalOpen(ctx, now) {
-            // Slide whoosh + crisp brass latch click
+            // Slide + latch click
             noiseBurst(ctx, {
                 color: 'pink',
                 start: now,
@@ -443,7 +433,7 @@
         },
 
         sonar(ctx, now) {
-            // Cartographic survey rangefinder ping with subtle elevation echo
+            // Sonar ping
             noiseBurst(ctx, {
                 color: 'white',
                 start: now,
@@ -508,7 +498,7 @@
         },
 
         success(ctx, now) {
-            // Crisp instrument confirmation double-tone (A5 -> E6)
+            // Confirmation tone (A5 -> E6)
             noiseBurst(ctx, {
                 color: 'white',
                 start: now,
@@ -551,10 +541,7 @@
         }
     };
 
-    /* ======================================================================
-       SOUNDPACK 2: SOFT GLASS
-       Minimal crystalline UI droplets, frosted air & spatial micro-pops
-       ====================================================================== */
+    // Glass soundpack
     const glassPack = {
         click(ctx, now) {
             const j = jitter(0.025);
@@ -775,12 +762,9 @@
         }
     };
 
-    /* ======================================================================
-       SOUNDPACK 3: WARM MARIMBA
-       Rosewood bar modal overtones (1x + 3.98x), felt mallet & organic foley
-       ====================================================================== */
+    // Marimba soundpack
     function marimbaBar(ctx, freq, start, duration, gain = 0.24) {
-        // Soft felt mallet impact
+        // Mallet hit
         noiseBurst(ctx, {
             color: 'pink',
             start,
@@ -791,7 +775,7 @@
             filterFreq: Math.min(3400, freq * 2.4),
             filterQ: 1.5
         });
-        // Warm fundamental resonance
+        // Fundamental tone
         tone(ctx, {
             type: 'sine',
             freqStart: freq,
@@ -801,7 +785,7 @@
             attack: 0.002,
             gain
         });
-        // Signature rosewood 4th harmonic overtone (fast decay)
+        // 4th harmonic overtone
         tone(ctx, {
             type: 'sine',
             freqStart: freq * 3.98,
@@ -883,10 +867,7 @@
         }
     };
 
-    /* ======================================================================
-       SOUNDPACK 4: ANALOG CONSOLE
-       Warm subtractive lowpass plucks & vintage studio hardware telemetry
-       ====================================================================== */
+    // Analog soundpack
     function analogPluck(ctx, freq, start, duration, gain = 0.22, bright = 2400) {
         tone(ctx, {
             type: 'sawtooth',
@@ -1058,7 +1039,7 @@
             const fn = engine[eventName] || engine.click;
             fn(ctx, ctx.currentTime, opts);
         } catch (_) {
-            // Silently ignore autoplay or hardware audio errors
+            // Ignore audio playback errors
         }
     }
 
