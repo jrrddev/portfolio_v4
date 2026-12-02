@@ -389,7 +389,8 @@
     }
 }
 
-.signal {
+.signal,
+.availability-dot {
     animation: signal-pulse 2.4s infinite ease-in-out;
 }
 
@@ -983,6 +984,7 @@ summary,
 .project-link:active,
 .text-link:active,
 .record-link:active,
+.copy-email-btn:active,
 .certificate-close:active,
 .cert-zoom-btn:active,
 .tags li:active,

@@ -19,7 +19,13 @@
   border-bottom: 1px solid var(--rule-dark);
 }
 
-.field-record__hours {
+.field-record__body--secondary {
+  margin-block-start: 0;
+  border-top: 0;
+}
+
+.field-record__hours,
+.field-record__year {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -36,13 +42,24 @@
   letter-spacing: -0.045em;
 }
 
+.field-record__year strong {
+  color: var(--paper);
+  font: 700 clamp(4.8rem, 9.5vw, 8.2rem)/0.85 var(--display);
+  letter-spacing: -0.04em;
+}
+
 .field-record__hours span,
+.field-record__year span,
 .field-record dt,
 .training-record thead th {
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
+}
+
+.field-record__year span {
+  color: #b9d1bf;
 }
 
 .field-record__entry {
@@ -78,6 +95,67 @@
   max-width: 58ch;
   margin: 0 0 1rem;
   line-height: 1.65;
+}
+
+.field-education {
+  margin-top: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.field-education__label {
+  margin-bottom: 1.1rem;
+  color: #b9d1bf;
+}
+
+.field-education__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 1.85rem);
+}
+
+.field-education__card {
+  padding: clamp(1.25rem, 2.4vw, 1.75rem);
+  border: 1px solid #486658;
+  border-left: 3px solid var(--orange);
+  background: rgba(247, 245, 237, 0.04);
+}
+
+.field-education__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+  color: #b9d1bf;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.field-education__sep {
+  color: var(--orange);
+}
+
+.field-education__card h4 {
+  margin: 0;
+  color: var(--paper);
+  font: 700 clamp(1.45rem, 2.3vw, 2rem)/1.04 var(--display);
+  letter-spacing: -0.015em;
+}
+
+.field-education__program {
+  margin: 0.35rem 0 0.6rem;
+  color: #f4eee0;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.field-education__note {
+  margin: 0;
+  max-width: 48ch;
+  color: #c5d6c9;
+  font-size: 0.88rem;
+  line-height: 1.55;
 }
 
 .record-link {
@@ -262,7 +340,8 @@
     display: block;
   }
 
-  .field-record__hours {
+  .field-record__hours,
+  .field-record__year {
     flex-direction: row;
     justify-content: flex-start;
     align-items: baseline;
@@ -275,8 +354,16 @@
     font-size: 6.25rem;
   }
 
+  .field-record__year strong {
+    font-size: 4.1rem;
+  }
+
   .field-record__entry {
     padding: 1.7rem 0;
+  }
+
+  .field-education__grid {
+    grid-template-columns: 1fr;
   }
 
   .training-record thead {

@@ -13,13 +13,13 @@
     <link rel="preload" as="image" href="images/jared-verana.webp" fetchpriority="high">
     <link rel="preload" as="font" href="fonts/barlow-condensed-800.woff2" type="font/woff2" crossorigin>
     <link rel="preload" as="font" href="fonts/dm-sans-variable.woff2" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=2">
-    <link rel="stylesheet" href="css/records.css?v=2">
-    <link rel="stylesheet" href="css/interactive.css?v=10">
+    <link rel="stylesheet" href="css/style.css?v=3">
+    <link rel="stylesheet" href="css/records.css?v=3">
+    <link rel="stylesheet" href="css/interactive.css?v=11">
     <link rel="stylesheet" href="css/chatbot.css?v=2">
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
     <script src="js/soundpacks.js?v=8" defer></script>
-    <script src="js/main.js?v=11" defer></script>
+    <script src="js/main.js?v=12" defer></script>
     <script src="js/chatbot.js?v=1" defer></script>
 </head>
 <body id="top">
@@ -49,12 +49,20 @@
                 <div class="hero-copy">
                     <p class="eyebrow hero-label"><span class="signal" aria-hidden="true"></span> ICT 102 <span class="slash">/</span> Personal portfolio</p>
                     <h1 id="profile-title">Jared<br>Verana<span class="name-period">.</span></h1>
-                    <p class="hero-role">IT student &amp; web developer</p>
+                    <div class="hero-role-row">
+                        <p class="hero-role">IT student &amp; web developer</p>
+                        <p class="availability-pill"><span class="availability-dot" aria-hidden="true"></span> Open for internships &amp; freelance</p>
+                    </div>
                     <p class="hero-bio">I’m Jared Daniel Verana, an IT student at Iloilo Science and Technology University. I build practical web solutions and client websites that solve real problems through clean code and thoughtful design.</p>
                     <div class="hero-actions">
                         <a class="button button-dark" href="#projects">Explore my projects <span aria-hidden="true">↓</span></a>
-                        <a class="button button-outline" href="assets/resume/Jared-Daniel-Verana-Resume.pdf" target="_blank" rel="noopener">View resume <span aria-hidden="true">↗</span></a>
-                        <a class="text-link" href="mailto:jrrd.dev.projects@gmail.com">Email me <span aria-hidden="true">↗</span></a>
+                        <a class="button button-outline" href="assets/resume/Jared-Daniel-Verana-Resume.pdf" target="_blank" rel="noopener noreferrer">View resume <span aria-hidden="true">↗</span></a>
+                        <span class="email-action-group">
+                            <a class="text-link" href="mailto:jrrd.dev.projects@gmail.com">Email me <span aria-hidden="true">↗</span></a>
+                            <button type="button" class="copy-email-btn" data-copy-email="jrrd.dev.projects@gmail.com" aria-label="Copy email address jrrd.dev.projects@gmail.com">
+                                <span class="copy-email-label">Copy</span>
+                            </button>
+                        </span>
                     </div>
                 </div>
                 <div class="portrait-plate">
@@ -89,7 +97,7 @@
                     <p class="eyebrow ruled-label">Projects</p>
                     <h2 class="section-title" id="projects-title">Selected projects<span>.</span></h2>
                 </div>
-                <a class="text-link" href="https://github.com/jrrddev">My GitHub <span aria-hidden="true">↗</span></a>
+                <a class="text-link" href="https://github.com/jrrddev" target="_blank" rel="noopener noreferrer">My GitHub <span aria-hidden="true">↗</span></a>
             </div>
             <div class="project-grid">
                 <article class="project project--featured">
@@ -160,7 +168,7 @@
                         <h3>QuickSnap</h3>
                         <p>A browser photobooth that turns a handful of photos into a printable strip. Pick a layout, try a vintage filter, and save the result.</p>
                         <ul class="tags"><li>Next.js</li><li>React</li><li>TypeScript</li></ul>
-                        <a class="project-link" href="https://quicksnap.jrrd.dev">Open QuickSnap <span aria-hidden="true">↗</span></a>
+                        <a class="project-link" href="https://quicksnap.jrrd.dev" target="_blank" rel="noopener noreferrer">Open QuickSnap <span aria-hidden="true">↗</span></a>
                     </div>
                 </article>
                 <article class="project">
@@ -175,7 +183,7 @@
                         <h3>BakalSnap</h3>
                         <p>An offline-first Android app that scans supermarket shelf price tags with the phone camera, totals the live grocery cart, and flags budget limits.</p>
                         <ul class="tags"><li>TypeScript</li><li>SQLite</li><li>Android</li></ul>
-                        <a class="project-link" href="https://bakalsnap.jrrd.dev">Open BakalSnap <span aria-hidden="true">↗</span></a>
+                        <a class="project-link" href="https://bakalsnap.jrrd.dev" target="_blank" rel="noopener noreferrer">Open BakalSnap <span aria-hidden="true">↗</span></a>
                     </div>
                 </article>
                 <article class="project">
@@ -190,7 +198,7 @@
                         <h3>A1Tracker</h3>
                         <p>A smart classroom attendance platform using rolling QR check-ins, location verification, and role-based dashboards to keep logs accurate.</p>
                         <ul class="tags"><li>Next.js</li><li>React</li><li>TypeScript</li></ul>
-                        <a class="project-link" href="https://a1.jrrd.dev">Open A1Tracker <span aria-hidden="true">↗</span></a>
+                        <a class="project-link" href="https://a1.jrrd.dev" target="_blank" rel="noopener noreferrer">Open A1Tracker <span aria-hidden="true">↗</span></a>
                     </div>
                 </article>
                 <article class="project">
@@ -205,7 +213,7 @@
                         <h3>AlterEgo</h3>
                         <p>A multi-persona AI chat app with distinct character voices, server switching, usage tracking, and saved conversation history.</p>
                         <ul class="tags"><li>Next.js</li><li>React</li><li>TypeScript</li></ul>
-                        <a class="project-link" href="https://alterego.jrrd.dev">Open AlterEgo <span aria-hidden="true">↗</span></a>
+                        <a class="project-link" href="https://alterego.jrrd.dev" target="_blank" rel="noopener noreferrer">Open AlterEgo <span aria-hidden="true">↗</span></a>
                     </div>
                 </article>
                 <article class="project">
@@ -220,7 +228,7 @@
                         <h3>Baud</h3>
                         <p>A real-time developer, AI, and tech news stream that filters global headlines by topic so readers can track updates without social media noise.</p>
                         <ul class="tags"><li>React</li><li>Vite</li><li>JavaScript</li></ul>
-                        <a class="project-link" href="https://baud.jrrd.dev">Open Baud <span aria-hidden="true">↗</span></a>
+                        <a class="project-link" href="https://baud.jrrd.dev" target="_blank" rel="noopener noreferrer">Open Baud <span aria-hidden="true">↗</span></a>
                     </div>
                 </article>
                 <article class="project">
@@ -235,7 +243,7 @@
                         <h3>IntechgrityBuddy</h3>
                         <p>An AI-assisted HTML and CSS workspace for students with a dual-file editor, live portfolio preview, and context-aware coding guidance.</p>
                         <ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
-                        <a class="project-link" href="https://intechgrity.jrrd.dev">Open IntechgrityBuddy <span aria-hidden="true">↗</span></a>
+                        <a class="project-link" href="https://intechgrity.jrrd.dev" target="_blank" rel="noopener noreferrer">Open IntechgrityBuddy <span aria-hidden="true">↗</span></a>
                     </div>
                 </article>
                 <article class="project">
@@ -250,7 +258,7 @@
                         <h3>iShelf</h3>
                         <p>A smart library management system built to catalog books, record borrowing requests, and track returns in one searchable dashboard.</p>
                         <ul class="tags"><li>PHP</li><li>MySQL</li></ul>
-                        <a class="project-link" href="https://ishelf.page.gd">Open iShelf <span aria-hidden="true">↗</span></a>
+                        <a class="project-link" href="https://ishelf.page.gd" target="_blank" rel="noopener noreferrer">Open iShelf <span aria-hidden="true">↗</span></a>
                     </div>
                 </article>
             </div>
@@ -259,7 +267,7 @@
         <section class="field-record section-space" id="experience" aria-labelledby="experience-heading">
             <div class="wrap">
                 <header>
-                    <p class="eyebrow ruled-label">Experience</p>
+                    <p class="eyebrow ruled-label">Experience &amp; education</p>
                     <h2 class="section-title" id="experience-heading">Field experience<span>.</span></h2>
                 </header>
                 <div class="field-record__body">
@@ -284,6 +292,45 @@
                         <button type="button" class="record-link" popovertarget="certificate-immersion" aria-label="View The Medical City Iloilo certificate">View immersion certificate <span aria-hidden="true">↗</span></button>
                     </div>
                 </div>
+                <div class="field-record__body field-record__body--secondary">
+                    <p class="field-record__year"><strong>2025</strong> <span>Independent work</span></p>
+                    <div class="field-record__entry">
+                        <h3>Freelance Web Developer</h3>
+                        <dl class="field-record__facts">
+                            <div>
+                                <dt>Mode</dt>
+                                <dd>Remote</dd>
+                            </div>
+                            <div>
+                                <dt>Base</dt>
+                                <dd>Sta. Barbara, Iloilo</dd>
+                            </div>
+                            <div>
+                                <dt>Stack</dt>
+                                <dd>React, Next.js &amp; modern CSS</dd>
+                            </div>
+                        </dl>
+                        <p class="field-record__reflection">Designed and deployed responsive client landing pages and student web applications, optimizing layouts, typography, and media assets for fast mobile loading.</p>
+                        <a class="record-link" href="#projects">Browse deployed work <span aria-hidden="true">↑</span></a>
+                    </div>
+                </div>
+                <div class="field-education" aria-labelledby="education-heading">
+                    <h3 class="eyebrow field-education__label" id="education-heading">Academic track</h3>
+                    <div class="field-education__grid">
+                        <article class="field-education__card">
+                            <p class="field-education__meta"><span>2026 — Present</span> <span class="field-education__sep" aria-hidden="true">/</span> <span>La Paz, Iloilo City</span></p>
+                            <h4>Iloilo Science and Technology University</h4>
+                            <p class="field-education__program">BS Information Technology</p>
+                            <p class="field-education__note">Focusing on Web Development and Software Systems Architecture.</p>
+                        </article>
+                        <article class="field-education__card">
+                            <p class="field-education__meta"><span>2024 — 2026</span> <span class="field-education__sep" aria-hidden="true">/</span> <span>Jaro, Iloilo City</span></p>
+                            <h4>Colegio de San Jose</h4>
+                            <p class="field-education__program">Senior High School — TVL–ICT (CSS)</p>
+                            <p class="field-education__note">Passed the TESDA NC II National Assessment on the first attempt and completed hospital IT immersion.</p>
+                        </article>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -297,7 +344,7 @@
                     <p>Finding a missing item used to mean asking at the school office. Our team built a searchable record of lost and found items. Students and staff could post a photo, look for a match, and make a claim. An administrator checked proof of ownership before pickup.</p>
                     <h4>My role</h4>
                     <p>I was one of four student researchers and worked on development. I planned the core features, designed the reporting forms and navigation, and tested how easily someone could move from a listing to a claim.</p>
-                    <a class="text-link" href="assets/TVL%20-%20ICT%20-%20iFind%20Lost%20And%20Found%20System.docx.pdf" target="_blank" rel="noopener">Read our research paper <span aria-hidden="true">↗</span></a>
+                    <a class="text-link" href="assets/TVL%20-%20ICT%20-%20iFind%20Lost%20And%20Found%20System.docx.pdf" target="_blank" rel="noopener noreferrer">Read our research paper <span aria-hidden="true">↗</span></a>
                 </div>
                 <figure class="study-results">
                     <figcaption class="eyebrow">System evaluation</figcaption>
@@ -435,8 +482,14 @@
             <div class="footer-main">
                 <h2 class="section-title">Get in touch<span>.</span></h2>
                 <div class="contact-details">
-                    <a class="footer-email" href="mailto:jrrd.dev.projects@gmail.com">jrrd.dev.projects@gmail.com <span aria-hidden="true">↗</span></a>
-                    <div class="socials"><a href="https://github.com/jrrddev">GitHub ↗</a><a href="https://www.linkedin.com/in/jrrddev/">LinkedIn ↗</a><a href="assets/resume/Jared-Daniel-Verana-Resume.pdf" target="_blank" rel="noopener">Resume (PDF) ↗</a></div>
+                    <p class="availability-pill availability-pill--dark"><span class="availability-dot" aria-hidden="true"></span> Available for internships &amp; freelance</p>
+                    <div class="footer-email-row">
+                        <a class="footer-email" href="mailto:jrrd.dev.projects@gmail.com">jrrd.dev.projects@gmail.com <span aria-hidden="true">↗</span></a>
+                        <button type="button" class="copy-email-btn copy-email-btn--dark" data-copy-email="jrrd.dev.projects@gmail.com" aria-label="Copy email address jrrd.dev.projects@gmail.com">
+                            <span class="copy-email-label">Copy email</span>
+                        </button>
+                    </div>
+                    <div class="socials"><a href="https://github.com/jrrddev" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a><a href="https://www.linkedin.com/in/jrrddev/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a><a href="assets/resume/Jared-Daniel-Verana-Resume.pdf" target="_blank" rel="noopener noreferrer">Resume (PDF) <span aria-hidden="true">↗</span></a></div>
                 </div>
             </div>
             <div class="colophon">

@@ -171,9 +171,40 @@ a, summary { text-underline-offset: .23em; }
     font: 800 clamp(6.4rem, 9.8vw, 9.45rem)/.785 var(--display); letter-spacing: -.043em;
     text-transform: uppercase; margin: 1.4rem 0 1.6rem -.025em;
 }
+.hero-role-row { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .9rem; }
 .hero-role { font-weight: 700; font-size: clamp(1.1rem, 1.55vw, 1.45rem); letter-spacing: -.035em; }
-.hero-bio { margin-top: .55rem; max-width: 46ch; color: var(--muted); font-size: 1rem; }
-.hero-actions { display: flex; align-items: center; gap: .95rem 1.35rem; flex-wrap: wrap; margin-top: 1.65rem; }
+.availability-pill {
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .28rem .58rem; background: var(--surface-tint); border: 1px solid #a6b59d;
+    color: var(--ink); font: 700 .62rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase;
+}
+.availability-dot {
+    width: .44rem; height: .44rem; border-radius: 50%; background: var(--orange);
+    flex-shrink: 0;
+}
+.availability-pill--dark {
+    background: rgba(247, 245, 237, 0.08); border-color: #5b796b; color: #d8e5db;
+    margin-bottom: .75rem;
+}
+.hero-bio { margin-top: .65rem; max-width: 46ch; color: var(--muted); font-size: 1rem; }
+.hero-actions { display: flex; align-items: center; gap: .95rem 1.25rem; flex-wrap: wrap; margin-top: 1.65rem; }
+.email-action-group { display: inline-flex; align-items: center; gap: .6rem; }
+.copy-email-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .32rem;
+    min-height: 2rem; padding: .3rem .62rem;
+    border: 1px solid var(--rule); background: var(--surface-muted); color: var(--ink);
+    font: 700 .68rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase;
+    cursor: pointer; transition: background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+.copy-email-btn:hover,
+.copy-email-btn:focus-visible { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.copy-email-btn.is-copied { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.copy-email-btn--dark {
+    background: rgba(247, 245, 237, 0.08); border-color: #6b887a; color: var(--paper);
+}
+.copy-email-btn--dark:hover,
+.copy-email-btn--dark:focus-visible,
+.copy-email-btn--dark.is-copied { background: var(--orange); color: var(--ink); border-color: var(--orange); }
 .button {
     display: inline-flex; align-items: center; gap: 1.35rem; min-height: 2.9rem;
     padding: .65rem 1.15rem; text-decoration: none; font-size: .87rem; font-weight: 700;
@@ -410,6 +441,7 @@ a, summary { text-underline-offset: .23em; }
 .footer > .wrap { position: relative; z-index: 2; padding-bottom: clamp(1rem, 2.2vw, 1.75rem); }
 .footer :focus-visible { outline-color: var(--orange); }
 .footer-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-bottom: 2.5rem; }
+.footer-email-row { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem .85rem; }
 .footer-email { font-size: clamp(1rem, 1.5vw, 1.4rem); font-weight: 600; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
 .footer-email span, .socials a:hover, .colophon a:hover { color: var(--orange); }
 .socials { display: flex; gap: 1.15rem; font-size: .87rem; margin-top: .5rem; }

@@ -21,6 +21,81 @@
         }
     }
 
+    // Shared status toast & resilient clipboard helper
+    let sharedToastEl = null;
+    let sharedToastTimer = null;
+
+    function showToast(msg) {
+        if (!sharedToastEl) {
+            sharedToastEl = document.createElement('div');
+            sharedToastEl.className = 'field-toast';
+            sharedToastEl.setAttribute('role', 'status');
+            sharedToastEl.setAttribute('aria-live', 'polite');
+            document.body.appendChild(sharedToastEl);
+        }
+        sharedToastEl.textContent = msg;
+        sharedToastEl.classList.add('is-visible');
+        clearTimeout(sharedToastTimer);
+        sharedToastTimer = setTimeout(() => sharedToastEl.classList.remove('is-visible'), 2800);
+    }
+
+    async function copyTextToClipboard(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (_) {
+                // Fall back to execCommand below
+            }
+        }
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            ta.style.pointerEvents = 'none';
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return ok;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function initCopyEmailControls() {
+        const buttons = Array.from(document.querySelectorAll('[data-copy-email]'));
+        if (buttons.length === 0) return;
+
+        buttons.forEach((btn) => {
+            const labelEl = btn.querySelector('.copy-email-label');
+            const defaultLabel = labelEl ? labelEl.textContent : btn.textContent;
+            let resetTimer = null;
+
+            btn.addEventListener('click', async () => {
+                const email = btn.dataset.copyEmail || 'jrrd.dev.projects@gmail.com';
+                const copied = await copyTextToClipboard(email);
+                if (copied) {
+                    playSound('success');
+                    btn.classList.add('is-copied');
+                    if (labelEl) labelEl.textContent = 'Copied ✓';
+                    else btn.textContent = 'Copied ✓';
+                    showToast(`Copied ${email} to clipboard`);
+                    clearTimeout(resetTimer);
+                    resetTimer = setTimeout(() => {
+                        btn.classList.remove('is-copied');
+                        if (labelEl) labelEl.textContent = defaultLabel;
+                        else btn.textContent = defaultLabel;
+                    }, 2200);
+                } else {
+                    showToast(`Email: ${email}`);
+                }
+            });
+        });
+    }
+
     /* ==========================================================================
        0. ADAPTIVE POWER, VISIBILITY & FRAME-TIME MONITOR
        ========================================================================== */
@@ -1572,30 +1647,15 @@
         actions.appendChild(trigger);
         actions.appendChild(contactBtn);
 
-        // Toast helper
-        const toast = document.createElement('div');
-        toast.className = 'field-toast';
-        toast.setAttribute('role', 'status');
-        toast.setAttribute('aria-live', 'polite');
-        document.body.appendChild(toast);
-
-        let toastTimer = null;
-        function showToast(msg) {
-            toast.textContent = msg;
-            toast.classList.add('is-visible');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2800);
-        }
-
         // Command list items
         const commands = [
             { label: 'Ask jrrd ai Assistant (Portfolio Q&A)', category: 'AI', sound: 'none', action: () => window.FieldChatbot?.open() },
             { label: 'Go to Profile & 3D Topography', category: 'Section', sound: 'click', action: () => location.hash = '#profile' },
             { label: 'Go to Selected Projects', category: 'Section', sound: 'click', action: () => location.hash = '#projects' },
-            { label: 'Go to Field Experience (80 Hours)', category: 'Section', sound: 'click', action: () => location.hash = '#experience' },
+            { label: 'Go to Experience & Education', category: 'Section', sound: 'click', action: () => location.hash = '#experience' },
             { label: 'Go to Research: The iFind Study', category: 'Section', sound: 'click', action: () => location.hash = '#research' },
             { label: 'Go to Certificates & Seminars', category: 'Section', sound: 'click', action: () => location.hash = '#training' },
-            { label: 'View Resume (PDF)', category: 'Credential', sound: 'click', action: () => window.open('assets/resume/Jared-Daniel-Verana-Resume.pdf', '_blank', 'noopener') },
+            { label: 'View Resume (PDF)', category: 'Credential', sound: 'click', action: () => window.open('assets/resume/Jared-Daniel-Verana-Resume.pdf', '_blank', 'noopener,noreferrer') },
             { label: 'View Certificate: The Medical City Iloilo', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-immersion')?.showPopover() },
             { label: 'View Certificate: Tech4ISATU Hackathon', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-tech4isatu')?.showPopover() },
             { label: 'View Certificate: CCI Technology Innovation Expo', category: 'Credential', sound: 'none', action: () => document.getElementById('certificate-cci-expo')?.showPopover() },
@@ -1610,11 +1670,11 @@
                 category: 'Contact',
                 sound: 'success',
                 action: () => {
-                    navigator.clipboard?.writeText('jrrd.dev.projects@gmail.com');
+                    copyTextToClipboard('jrrd.dev.projects@gmail.com');
                     showToast('Copied jrrd.dev.projects@gmail.com to clipboard');
                 }
             },
-            { label: 'Open GitHub (@jrrddev)', category: 'External', sound: 'click', action: () => window.open('https://github.com/jrrddev', '_blank', 'noopener') }
+            { label: 'Open GitHub (@jrrddev)', category: 'External', sound: 'click', action: () => window.open('https://github.com/jrrddev', '_blank', 'noopener,noreferrer') }
         ];
 
         if (audioEngine) {
@@ -3646,6 +3706,7 @@
         initProjectFilters();
         initTrainingToggle();
         initCertificateZoom();
+        initCopyEmailControls();
         initCommandPalette();
         initLenisAndVelocitySkew();
         initTactileMicroInteractions();
