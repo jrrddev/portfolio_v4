@@ -1,10 +1,10 @@
 // Service worker for offline caching
-const CACHE_VERSION = 'jrrd-portfolio-v18';
+const CACHE_VERSION = 'jrrd-portfolio-v19';
 
 const PRECACHE_ASSETS = [
     './',
     './index.html',
-    './css/style.css?v=4',
+    './css/style.css?v=5',
     './css/records.css?v=4',
     './css/interactive.css?v=13',
     './css/chatbot.css?v=3',

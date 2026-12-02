@@ -193,12 +193,16 @@ a, summary { text-underline-offset: .23em; }
     letter-spacing: .04em; text-transform: uppercase;
 }
 .copy-email-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: .32rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: .38rem;
     min-height: 2rem; padding: .3rem .62rem;
     border: 1px solid var(--rule); background: var(--surface-muted); color: var(--ink);
     font: 700 .68rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase;
     cursor: pointer; transition: background-color .16s ease, color .16s ease, border-color .16s ease;
 }
+.copy-email-icon { display: block; flex-shrink: 0; }
+.copy-email-icon--check { display: none; }
+.copy-email-btn.is-copied .copy-email-icon--copy { display: none; }
+.copy-email-btn.is-copied .copy-email-icon--check { display: block; }
 .copy-email-btn:hover,
 .copy-email-btn:focus-visible { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .copy-email-btn.is-copied { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -491,6 +495,9 @@ a, summary { text-underline-offset: .23em; }
     .project-brief { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
     .research-grid { grid-template-columns: 1fr; gap: 1.7rem; }
     .footer-main { align-items: flex-start; flex-direction: column; }
+    .footer-email-row { flex-wrap: nowrap; gap: .55rem; }
+    .copy-email-btn { min-width: 2.15rem; min-height: 2.15rem; padding: 0; flex-shrink: 0; }
+    .copy-email-label { display: none; }
 }
 @media (max-width: 33rem) {
     .hero-actions { gap: 1.1rem; }
