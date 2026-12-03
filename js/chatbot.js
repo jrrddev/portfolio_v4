@@ -17,6 +17,23 @@
         { label: 'Contact & resume', prompt: 'How can I contact Jared or view his resume?' }
     ];
 
+    const CLOUD_MESSAGES = [
+        'Hey! Ask me anything 👋',
+        'Curious about my projects?',
+        'Ask about Dalina & QuickSnap!',
+        'Want to see my tech stack?',
+        'Built with React, PHP & Next.js',
+        'Ask about the iFind study (4.50/5)',
+        'Need my resume or GitHub?',
+        '80 hrs IT immersion at TMC Iloilo',
+        'Looking for a web developer?',
+        'Ask about BakalSnap & A1Tracker',
+        'Click me to chat with jrrd ai!',
+        'TESDA NC II certified in CSS!',
+        'Ask me how to get in touch',
+        'Hi from Iloilo, PH!'
+    ];
+
     function playSound(eventName, opts) {
         if (window.FieldAudio && typeof window.FieldAudio.play === 'function') {
             window.FieldAudio.play(eventName, opts);
@@ -126,6 +143,10 @@
 
         let isOpen = false;
         let isLoading = false;
+        let isHoveringLauncher = false;
+        let cloudIndex = 0;
+        let cloudSwapTimer = null;
+        let cloudPopTimer = null;
         let lastFailedMessage = '';
         let history = loadStoredHistory();
 
@@ -192,10 +213,13 @@
             >
                 <span class="field-chat-cloud" aria-hidden="true">
                     <span class="field-chat-cloud-dot"></span>
-                    <span class="field-chat-cloud-text">Ask me!</span>
+                    <span class="field-chat-cloud-text">${CLOUD_MESSAGES[0]}</span>
                 </span>
                 <span class="field-chat-chibi" aria-hidden="true">
-                    <img class="field-chat-chibi-img" src="images/jared-chibi.webp" alt="" width="96" height="162" decoding="async">
+                    <span class="field-chat-chibi-rig">
+                        <img class="field-chat-chibi-layer field-chat-chibi-body" src="images/jared-chibi-body.webp" alt="" width="304" height="368" decoding="async">
+                        <img class="field-chat-chibi-layer field-chat-chibi-arm" src="images/jared-chibi-arm.webp" alt="" width="304" height="368" decoding="async">
+                    </span>
                     <span class="field-chat-chibi-shadow"></span>
                     <span class="field-chat-chibi-close">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
@@ -211,8 +235,10 @@
 
         const panel = root.querySelector('.field-chat-panel');
         const launcher = root.querySelector('.field-chat-launcher');
+        const cloudEl = root.querySelector('.field-chat-cloud');
         const cloudText = root.querySelector('.field-chat-cloud-text');
         const closeBtn = root.querySelector('.field-chat-close');
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
         const clearBtn = root.querySelector('.field-chat-clear');
         const messagesEl = root.querySelector('.field-chat-messages');
         const form = root.querySelector('.field-chat-form');
@@ -429,7 +455,7 @@
             launcher.setAttribute('aria-expanded', String(isOpen));
             launcher.setAttribute('aria-label', isOpen ? 'Close Jared portfolio AI assistant' : 'Open Jared portfolio AI assistant');
             if (cloudText && !isOpen) {
-                cloudText.textContent = 'Ask me!';
+                cloudText.textContent = CLOUD_MESSAGES[cloudIndex];
             }
 
             if (isOpen) {
@@ -451,6 +477,31 @@
             playSound('filter', { step: 0 });
             input.focus();
         }
+
+        function cycleCloudMessage() {
+            if (!cloudEl || !cloudText || isOpen || isHoveringLauncher || document.hidden || reducedMotionQuery.matches) {
+                return;
+            }
+            cloudText.classList.add('is-swapping');
+            clearTimeout(cloudSwapTimer);
+            cloudSwapTimer = setTimeout(() => {
+                cloudIndex = (cloudIndex + 1) % CLOUD_MESSAGES.length;
+                cloudText.textContent = CLOUD_MESSAGES[cloudIndex];
+                cloudText.classList.remove('is-swapping');
+                cloudEl.classList.remove('is-popping');
+                void cloudEl.offsetWidth;
+                cloudEl.classList.add('is-popping');
+                clearTimeout(cloudPopTimer);
+                cloudPopTimer = setTimeout(() => cloudEl.classList.remove('is-popping'), 320);
+            }, 180);
+        }
+
+        launcher.addEventListener('pointerenter', () => { isHoveringLauncher = true; }, { passive: true });
+        launcher.addEventListener('pointerleave', () => { isHoveringLauncher = false; }, { passive: true });
+        launcher.addEventListener('focusin', () => { isHoveringLauncher = true; });
+        launcher.addEventListener('focusout', () => { isHoveringLauncher = false; });
+
+        window.setInterval(cycleCloudMessage, 3600);
 
         launcher.addEventListener('click', () => setOpen(!isOpen, { restoreFocus: false }));
         closeBtn.addEventListener('click', () => setOpen(false, { restoreFocus: true }));
