@@ -30,14 +30,14 @@
     ];
 
     const CLOUD_MESSAGES = [
-        { text: 'Wait—what brought you here today?', mood: 'surprised' },
+        { text: 'Wait what brought you here today?', mood: 'surprised' },
         { text: 'Want to see what I’ve been building?', mood: 'excited' },
         { text: 'Guess which stack I use the most?', mood: 'wink' },
         { text: 'Curious how Dalina went live?', mood: 'thinking' },
         { text: 'Ever tried a browser photobooth?', mood: 'smirk' },
         { text: 'Wonder what scored 4.50 / 5?', mood: 'surprised' },
         { text: 'Looking for a full-stack dev?', mood: 'wink' },
-        { text: 'Wait—have you seen BakalSnap?', mood: 'excited' },
+        { text: 'Wait have you seen BakalSnap?', mood: 'excited' },
         { text: 'How did 80 hospital hrs go?', mood: 'thinking' },
         { text: 'Need help finding something here?', mood: 'wave' },
         { text: 'Want the quick tour of jrrd.dev?', mood: 'laugh' },
