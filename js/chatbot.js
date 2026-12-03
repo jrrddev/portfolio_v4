@@ -18,21 +18,26 @@
     ];
 
     const CLOUD_MESSAGES = [
-        'Hey! Ask me anything 👋',
-        'Curious about my projects?',
-        'Ask about Dalina & QuickSnap!',
-        'Want to see my tech stack?',
-        'Built with React, PHP & Next.js',
-        'Ask about the iFind study (4.50/5)',
-        'Need my resume or GitHub?',
-        '80 hrs IT immersion at TMC Iloilo',
-        'Looking for a web developer?',
-        'Ask about BakalSnap & A1Tracker',
-        'Click me to chat with jrrd ai!',
-        'TESDA NC II certified in CSS!',
-        'Ask me how to get in touch',
-        'Hi from Iloilo, PH!'
+        { text: 'Hey! Ask me anything 👋', mood: 'wave' },
+        { text: 'Curious about my projects?', mood: 'peek-look' },
+        { text: 'Ask about Dalina & QuickSnap!', mood: 'cool-glint' },
+        { text: 'Want to see my tech stack?', mood: 'hop' },
+        { text: 'Need my resume or GitHub?', mood: 'wave' },
+        { text: 'Looking for a web developer?', mood: 'groove' },
+        { text: 'Ask about BakalSnap & A1Tracker', mood: 'peek-look' },
+        { text: 'Click me to chat with jrrd ai!', mood: 'wave' },
+        { text: 'Ask me how to get in touch', mood: 'hop' },
+        { text: 'Hi from Iloilo, PH!', mood: 'cool-glint' }
     ];
+
+    const SECTION_QUIPS = {
+        projects: { text: 'Built 9 projects — ask about any!', mood: 'peek-look' },
+        skills: { text: 'Full-stack JS, PHP, React & SQL!', mood: 'hop' },
+        experience: { text: '80 hrs IT immersion at TMC Iloilo', mood: 'cool-glint' },
+        research: { text: 'iFind scored 4.50/5 ISO 25010!', mood: 'peek-look' },
+        training: { text: 'TESDA NC II & 10+ trainings!', mood: 'hop' },
+        contact: { text: 'Say hi or ask me directly here 👋', mood: 'wave' }
+    };
 
     function playSound(eventName, opts) {
         if (window.FieldAudio && typeof window.FieldAudio.play === 'function') {
@@ -147,6 +152,9 @@
         let cloudIndex = 0;
         let cloudSwapTimer = null;
         let cloudPopTimer = null;
+        let emoteTimer = null;
+        let lastSectionId = '';
+        let lastSectionQuipAt = 0;
         let lastFailedMessage = '';
         let history = loadStoredHistory();
 
@@ -213,12 +221,26 @@
             >
                 <span class="field-chat-cloud" aria-hidden="true">
                     <span class="field-chat-cloud-dot"></span>
-                    <span class="field-chat-cloud-text">${CLOUD_MESSAGES[0]}</span>
+                    <span class="field-chat-cloud-text">${CLOUD_MESSAGES[0].text}</span>
                 </span>
-                <span class="field-chat-chibi" aria-hidden="true">
+                <span class="field-chat-chibi" data-chibi-state="wave" aria-hidden="true">
                     <span class="field-chat-chibi-rig">
-                        <img class="field-chat-chibi-layer field-chat-chibi-body" src="images/jared-chibi-body.webp" alt="" width="304" height="368" decoding="async">
-                        <img class="field-chat-chibi-layer field-chat-chibi-arm" src="images/jared-chibi-arm.webp" alt="" width="304" height="368" decoding="async">
+                        <span class="field-chat-chibi-torso-wrap">
+                            <img class="field-chat-chibi-layer field-chat-chibi-torso" src="images/jared-chibi-torso.webp" alt="" width="304" height="368" decoding="async">
+                            <img class="field-chat-chibi-layer field-chat-chibi-arm" src="images/jared-chibi-arm.webp" alt="" width="304" height="368" decoding="async">
+                        </span>
+                        <span class="field-chat-chibi-head-wrap">
+                            <span class="field-chat-chibi-head">
+                                <img class="field-chat-chibi-layer" src="images/jared-chibi-head.webp" alt="" width="304" height="368" decoding="async">
+                                <span class="field-chat-chibi-glint"></span>
+                            </span>
+                        </span>
+                    </span>
+                    <span class="field-chat-chibi-fx">
+                        <span class="field-chat-fx-sparkle field-chat-fx-sparkle--a">✦</span>
+                        <span class="field-chat-fx-sparkle field-chat-fx-sparkle--b">✦</span>
+                        <span class="field-chat-fx-note">♪</span>
+                        <span class="field-chat-fx-think"><i></i><i></i><i></i></span>
                     </span>
                     <span class="field-chat-chibi-shadow"></span>
                     <span class="field-chat-chibi-close">
@@ -235,6 +257,7 @@
 
         const panel = root.querySelector('.field-chat-panel');
         const launcher = root.querySelector('.field-chat-launcher');
+        const chibiEl = root.querySelector('.field-chat-chibi');
         const cloudEl = root.querySelector('.field-chat-cloud');
         const cloudText = root.querySelector('.field-chat-cloud-text');
         const closeBtn = root.querySelector('.field-chat-close');
@@ -393,6 +416,7 @@
             messagesEl.appendChild(typingNode);
             scrollToBottom();
             playSound('navTick');
+            triggerEmote('thinking', 60000);
 
             try {
                 const res = await fetch(API_ENDPOINT, {
@@ -414,6 +438,7 @@
                         createMessageElement('model', errMsg, { isError: true, retryable: res.status !== 400 })
                     );
                     scrollToBottom();
+                    triggerEmote('peek-look', 1500);
                     return;
                 }
 
@@ -427,6 +452,7 @@
                 messagesEl.appendChild(createMessageElement('model', replyItem.text, { guardrail: replyItem.guardrail }));
                 scrollToBottom();
                 playSound('success');
+                triggerEmote('celebrate', 1600);
             } catch (_) {
                 typingNode.remove();
                 lastFailedMessage = text;
@@ -438,6 +464,7 @@
                     )
                 );
                 scrollToBottom();
+                triggerEmote('peek-look', 1500);
             } finally {
                 isLoading = false;
                 updateCounter();
@@ -455,15 +482,17 @@
             launcher.setAttribute('aria-expanded', String(isOpen));
             launcher.setAttribute('aria-label', isOpen ? 'Close Jared portfolio AI assistant' : 'Open Jared portfolio AI assistant');
             if (cloudText && !isOpen) {
-                cloudText.textContent = CLOUD_MESSAGES[cloudIndex];
+                cloudText.textContent = CLOUD_MESSAGES[cloudIndex].text;
             }
 
             if (isOpen) {
                 if (!opts.silent) playSound('modalOpen');
+                triggerEmote(isLoading ? 'thinking' : 'celebrate', 1300);
                 scrollToBottom();
                 setTimeout(() => input.focus(), 80);
             } else {
                 if (!opts.silent) playSound('modalClose');
+                triggerEmote('wave', 1600);
                 if (opts.restoreFocus) launcher.focus();
             }
         }
@@ -478,26 +507,138 @@
             input.focus();
         }
 
-        function cycleCloudMessage() {
-            if (!cloudEl || !cloudText || isOpen || isHoveringLauncher || document.hidden || reducedMotionQuery.matches) {
-                return;
+        function triggerEmote(mood, durationMs = 2400) {
+            if (!chibiEl || reducedMotionQuery.matches) return;
+            const nextMood = isLoading && mood !== 'thinking' ? 'thinking' : (mood || 'idle');
+            chibiEl.dataset.chibiState = nextMood;
+            clearTimeout(emoteTimer);
+            if (nextMood !== 'idle' && durationMs > 0) {
+                emoteTimer = setTimeout(() => {
+                    if (!isLoading) {
+                        chibiEl.dataset.chibiState = 'idle';
+                    }
+                }, durationMs);
             }
+        }
+
+        function showCloudMessage(text, mood) {
+            if (!cloudEl || !cloudText) return;
             cloudText.classList.add('is-swapping');
             clearTimeout(cloudSwapTimer);
             cloudSwapTimer = setTimeout(() => {
-                cloudIndex = (cloudIndex + 1) % CLOUD_MESSAGES.length;
-                cloudText.textContent = CLOUD_MESSAGES[cloudIndex];
+                cloudText.textContent = text;
                 cloudText.classList.remove('is-swapping');
                 cloudEl.classList.remove('is-popping');
                 void cloudEl.offsetWidth;
                 cloudEl.classList.add('is-popping');
                 clearTimeout(cloudPopTimer);
                 cloudPopTimer = setTimeout(() => cloudEl.classList.remove('is-popping'), 320);
+                if (mood) triggerEmote(mood, 2500);
             }, 180);
         }
 
-        launcher.addEventListener('pointerenter', () => { isHoveringLauncher = true; }, { passive: true });
-        launcher.addEventListener('pointerleave', () => { isHoveringLauncher = false; }, { passive: true });
+        function cycleCloudMessage() {
+            if (!cloudEl || !cloudText || isOpen || isHoveringLauncher || document.hidden || reducedMotionQuery.matches) {
+                return;
+            }
+            cloudIndex = (cloudIndex + 1) % CLOUD_MESSAGES.length;
+            const next = CLOUD_MESSAGES[cloudIndex];
+            showCloudMessage(next.text, next.mood);
+        }
+
+        // Subtle section-aware peek/hop & occasional quip
+        if (typeof IntersectionObserver === 'function') {
+            const sectionIds = Object.keys(SECTION_QUIPS);
+            let observerReady = false;
+            setTimeout(() => { observerReady = true; }, 900);
+
+            const secObs = new IntersectionObserver((entries) => {
+                if (!observerReady || isOpen || isLoading || document.hidden || reducedMotionQuery.matches) return;
+                for (let i = 0; i < entries.length; i++) {
+                    const entry = entries[i];
+                    if (!entry.isIntersecting) continue;
+                    const id = entry.target.id;
+                    if (!id || id === lastSectionId) continue;
+                    lastSectionId = id;
+                    const quip = SECTION_QUIPS[id];
+                    if (!quip) continue;
+                    const now = performance.now();
+                    if (now - lastSectionQuipAt > 4800) {
+                        lastSectionQuipAt = now;
+                        showCloudMessage(quip.text, quip.mood);
+                    } else {
+                        triggerEmote(quip.mood, 1600);
+                    }
+                    break;
+                }
+            }, { threshold: 0.35 });
+
+            sectionIds.forEach((id) => {
+                const sec = document.getElementById(id);
+                if (sec) secObs.observe(sec);
+            });
+        }
+
+        // Live cursor look-at on desktop fine pointers
+        if (chibiEl && window.matchMedia('(pointer: fine)').matches) {
+            let targetLookX = 0;
+            let targetLookY = 0;
+            let targetLookRot = 0;
+            let curLookX = 0;
+            let curLookY = 0;
+            let curLookRot = 0;
+            let lookRafId = 0;
+
+            function stepLookAt() {
+                lookRafId = 0;
+                if (document.hidden || reducedMotionQuery.matches) return;
+                curLookX += (targetLookX - curLookX) * 0.14;
+                curLookY += (targetLookY - curLookY) * 0.14;
+                curLookRot += (targetLookRot - curLookRot) * 0.14;
+
+                chibiEl.style.setProperty('--look-x', `${curLookX.toFixed(2)}px`);
+                chibiEl.style.setProperty('--look-y', `${curLookY.toFixed(2)}px`);
+                chibiEl.style.setProperty('--look-rot', `${curLookRot.toFixed(2)}deg`);
+
+                if (
+                    Math.abs(targetLookX - curLookX) > 0.02 ||
+                    Math.abs(targetLookY - curLookY) > 0.02 ||
+                    Math.abs(targetLookRot - curLookRot) > 0.04
+                ) {
+                    lookRafId = requestAnimationFrame(stepLookAt);
+                }
+            }
+
+            window.addEventListener('pointermove', (e) => {
+                if (document.hidden || reducedMotionQuery.matches) return;
+                const rect = chibiEl.getBoundingClientRect();
+                if (rect.width <= 0 || rect.height <= 0) return;
+                const cx = rect.left + rect.width * 0.5;
+                const cy = rect.top + rect.height * 0.38;
+                const dx = e.clientX - cx;
+                const dy = e.clientY - cy;
+                const nx = Math.max(-1, Math.min(1, dx / 420));
+                const ny = Math.max(-1, Math.min(1, dy / 360));
+                targetLookX = nx * 2.2;
+                targetLookY = ny * 1.6;
+                targetLookRot = nx * 5.5;
+                if (!lookRafId) {
+                    lookRafId = requestAnimationFrame(stepLookAt);
+                }
+            }, { passive: true });
+        }
+
+        // Settle initial entrance wave back to idle after 2.8s
+        triggerEmote('wave', 2800);
+
+        launcher.addEventListener('pointerenter', () => {
+            isHoveringLauncher = true;
+            triggerEmote('wave', 0);
+        }, { passive: true });
+        launcher.addEventListener('pointerleave', () => {
+            isHoveringLauncher = false;
+            triggerEmote('idle', 0);
+        }, { passive: true });
         launcher.addEventListener('focusin', () => { isHoveringLauncher = true; });
         launcher.addEventListener('focusout', () => { isHoveringLauncher = false; });
 
