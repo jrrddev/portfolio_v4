@@ -9,7 +9,7 @@ const MAX_HISTORY_ITEM_LENGTH = 800;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
 
-const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-flash-latest'];
+const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-latest'];
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 const rateLimitStore = new Map();
