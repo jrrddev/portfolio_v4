@@ -287,7 +287,8 @@ a, summary { text-underline-offset: .23em; }
 .toolkit { color: #f9f6e7; background: var(--ink); }
 .toolkit-inner { display: flex; align-items: center; gap: 2.7rem; min-height: 4.55rem; padding-block: 1rem; }
 .toolkit h2 { white-space: nowrap; color: #d0ddc9; border-right: 1px solid #789181; padding-right: 2rem; }
-.toolkit ul { flex: 1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem .8rem; }
+.toolkit-track { flex: 1; min-width: 0; }
+.toolkit ul { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem .8rem; }
 .toolkit li { display: inline-flex; align-items: center; gap: clamp(.6rem, 1.8vw, 1.7rem); font: 700 clamp(1.1rem, 1.55vw, 1.45rem)/1 var(--display); }
 .toolkit li::before { content: ""; width: .38rem; height: .38rem; background: var(--orange); transform: rotate(45deg); }
 .toolkit-more {
@@ -689,6 +690,7 @@ a, summary { text-underline-offset: .23em; }
     .portrait-print { width: 58%; }
     .toolkit-inner { align-items: flex-start; flex-direction: column; gap: .75rem; }
     .toolkit h2 { border: 0; padding: 0; }
+    .toolkit-track { width: 100%; }
     .toolkit ul { justify-content: flex-start; gap: .65rem 1.15rem; }
     .toolkit-more { border-left: 0; padding-left: 0; }
     .project-grid { grid-template-columns: 1fr; gap: 1.4rem; }
