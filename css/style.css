@@ -441,8 +441,40 @@ a, summary { text-underline-offset: .23em; }
 
 /* My skills section */
 .skills {
+    position: relative;
+    overflow-x: clip;
     border-top: 1px solid var(--rule);
     background: var(--paper);
+}
+.skills > .wrap {
+    position: relative;
+    z-index: 2;
+}
+.skills-3d-flanks {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+.skills-3d-flanks__sticky {
+    position: sticky;
+    top: 4.65rem;
+    height: calc(100vh - 4.65rem);
+    width: 100%;
+    overflow: hidden;
+}
+.skills-3d-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.skills-3d-fallback {
+    display: none;
+}
+@media (max-width: 64rem) {
+    .skills-3d-flanks { display: none; }
 }
 .skills-toolbar {
     display: flex;

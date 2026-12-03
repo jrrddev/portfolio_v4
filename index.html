@@ -15,13 +15,13 @@
     <link rel="preload" as="image" href="images/jared-verana.webp" fetchpriority="high">
     <link rel="preload" as="font" href="fonts/barlow-condensed-800.woff2" type="font/woff2" crossorigin>
     <link rel="preload" as="font" href="fonts/dm-sans-variable.woff2" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/style.css?v=7">
+    <link rel="stylesheet" href="css/style.css?v=9">
     <link rel="stylesheet" href="css/records.css?v=4">
-    <link rel="stylesheet" href="css/interactive.css?v=15">
+    <link rel="stylesheet" href="css/interactive.css?v=17">
     <link rel="stylesheet" href="css/chatbot.css?v=3">
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
     <script src="js/soundpacks.js?v=9" defer></script>
-    <script type="module" src="js/main.js?v=15"></script>
+    <script type="module" src="js/main.js?v=17"></script>
     <script src="js/chatbot.js?v=2" defer></script>
 </head>
 
@@ -351,6 +351,12 @@
         </section>
 
         <section class="skills section-space" id="skills" aria-labelledby="skills-title">
+            <div class="skills-3d-flanks" data-skills-3d aria-hidden="true">
+                <div class="skills-3d-flanks__sticky">
+                    <canvas class="skills-3d-canvas"></canvas>
+                    <div class="skills-3d-fallback"></div>
+                </div>
+            </div>
             <div class="wrap">
                 <div class="section-heading">
                     <div>

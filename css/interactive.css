@@ -695,9 +695,78 @@
     transition: color 0.18s ease, transform 0.2s ease;
 }
 
+.skills-3d-flanks.is-css-fallback .skills-3d-canvas {
+    display: none;
+}
+
+.skills-3d-flanks.is-css-fallback .skills-3d-fallback {
+    position: absolute;
+    inset: 0;
+    display: block;
+    perspective: 900px;
+}
+
+.skills-3d-fallback__tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.28rem;
+    padding: 0.4rem 0.25rem;
+    border: 1px solid #b6c1b3;
+    border-bottom: 3px solid var(--tile-accent, var(--ink));
+    background: var(--surface-raised);
+    color: var(--ink);
+    box-shadow: 0 8px 20px rgba(25, 60, 50, 0.12);
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+}
+
+.skills-3d-fallback__icon {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+}
+
+.skills-3d-fallback__icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.skills-3d-fallback__label {
+    font: 700 0.56rem/1 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
 .skill-domain {
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease, opacity 0.25s ease;
 }
+
+.skill-domain .skill-chips li {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skill-domain.is-visible .skill-chips li {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.skill-domain.is-visible .skill-chips li:nth-child(1) { transition-delay: 40ms; }
+.skill-domain.is-visible .skill-chips li:nth-child(2) { transition-delay: 80ms; }
+.skill-domain.is-visible .skill-chips li:nth-child(3) { transition-delay: 120ms; }
+.skill-domain.is-visible .skill-chips li:nth-child(4) { transition-delay: 160ms; }
+.skill-domain.is-visible .skill-chips li:nth-child(5) { transition-delay: 200ms; }
+.skill-domain.is-visible .skill-chips li:nth-child(6) { transition-delay: 240ms; }
+.skill-domain.is-visible .skill-chips li:nth-child(7) { transition-delay: 280ms; }
+.skill-domain.is-visible .skill-chips li:nth-child(8) { transition-delay: 320ms; }
+.skill-domain.is-visible .skill-chips li:nth-child(9) { transition-delay: 360ms; }
 
 .skill-domain:hover {
     border-color: var(--ink);
@@ -1499,6 +1568,12 @@ summary,
     .reveal-item {
         opacity: 1;
         transform: none;
+    }
+
+    .skill-domain .skill-chips li {
+        opacity: 1;
+        transform: none;
+        transition: none !important;
     }
 
     .score-meter-fill {

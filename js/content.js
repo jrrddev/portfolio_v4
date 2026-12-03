@@ -310,6 +310,7 @@ export function initSkillsSection() {
         if (grid) {
             grid.classList.toggle('is-single-domain', visibleCount === 1);
         }
+        window.dispatchEvent(new CustomEvent('field:skill-domain', { detail: { domain } }));
         scheduleLayoutRefresh();
     }
 
