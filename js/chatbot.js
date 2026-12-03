@@ -223,7 +223,7 @@
                             class="field-chat-input"
                             rows="1"
                             maxlength="${MAX_MESSAGE_LENGTH}"
-                            placeholder="Ask about projects, stack, research..."
+                            placeholder="Ask anything..."
                             aria-label="Ask Jared's portfolio assistant"
                         ></textarea>
                         <button type="submit" class="field-chat-send" aria-label="Send message">
@@ -428,6 +428,7 @@
 
             input.value = '';
             resizeTextarea();
+            input.blur();
             isLoading = true;
             lastFailedMessage = '';
             updateCounter();
@@ -488,9 +489,6 @@
             } finally {
                 isLoading = false;
                 updateCounter();
-                if (isOpen) {
-                    input.focus();
-                }
             }
         }
 
@@ -509,10 +507,6 @@
                 if (!opts.silent) playSound('modalOpen');
                 setEmotion(isLoading ? 'thinking' : 'excited', isLoading ? 0 : 1500);
                 scrollToBottom();
-                const isMobileOrTouch = window.matchMedia('(pointer: coarse), (max-width: 47rem)').matches;
-                if (!isMobileOrTouch) {
-                    setTimeout(() => input.focus(), 80);
-                }
             } else {
                 if (!opts.silent) playSound('modalClose');
                 setEmotion('wave', 0);
@@ -528,7 +522,6 @@
             renderThread();
             playSound('filter', { step: 0 });
             setEmotion('surprised', 1100);
-            input.focus();
         }
 
         function setEmotion(mood, durationMs = 0) {
