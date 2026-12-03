@@ -1,5 +1,5 @@
 // Service worker for offline caching
-const CACHE_VERSION = 'jrrd-portfolio-v24';
+const CACHE_VERSION = 'jrrd-portfolio-v25';
 
 const PRECACHE_ASSETS = [
     './',
@@ -7,7 +7,7 @@ const PRECACHE_ASSETS = [
     './css/style.css?v=9',
     './css/records.css?v=4',
     './css/interactive.css?v=18',
-    './css/chatbot.css?v=3',
+    './css/chatbot.css?v=4',
     './js/soundpacks.js?v=9',
     './js/core.js',
     './js/terrain.js',
@@ -19,11 +19,12 @@ const PRECACHE_ASSETS = [
     './js/scrollbar.js',
     './js/horizon.js',
     './js/main.js?v=18',
-    './js/chatbot.js?v=2',
+    './js/chatbot.js?v=3',
     './fonts/barlow-condensed-700.woff2',
     './fonts/barlow-condensed-800.woff2',
     './fonts/dm-sans-variable.woff2',
     './images/jared-verana.webp',
+    './images/jared-chibi.webp',
     './images/dalina.webp',
     './images/ifind.webp',
     './images/quicksnap.webp',

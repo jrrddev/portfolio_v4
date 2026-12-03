@@ -136,7 +136,9 @@
             <section class="field-chat-panel" id="field-chat-panel" role="dialog" aria-modal="false" aria-labelledby="field-chat-heading" aria-hidden="true">
                 <header class="field-chat-header">
                     <div class="field-chat-identity">
-                        <span class="field-chat-badge" aria-hidden="true">JV<span>.</span></span>
+                        <span class="field-chat-badge field-chat-badge--avatar" aria-hidden="true">
+                            <img src="images/jared-chibi.webp" alt="" width="36" height="36" decoding="async">
+                        </span>
                         <div class="field-chat-title-wrap">
                             <h2 class="field-chat-title" id="field-chat-heading">
                                 <span class="field-chat-live-dot" aria-hidden="true"></span>
@@ -183,26 +185,24 @@
             </section>
             <button
                 type="button"
-                class="field-chat-launcher"
+                class="field-chat-launcher field-chat-launcher--chibi"
                 aria-expanded="false"
                 aria-controls="field-chat-panel"
-                aria-label="Open jrrd ai portfolio assistant"
+                aria-label="Open Jared portfolio AI assistant"
             >
-                <span class="field-chat-launcher-icon" aria-hidden="true">
-                    <span class="field-chat-launcher-dot"></span>
-                    <svg class="field-chat-icon--open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
-                        <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                        <line x1="9" y1="9" x2="15" y2="9"></line>
-                        <line x1="9" y1="13" x2="13" y2="13"></line>
-                    </svg>
-                    <svg class="field-chat-icon--close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
-                        <line x1="18" y1="6" x2="6" y2="18"></line>
-                        <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
+                <span class="field-chat-cloud" aria-hidden="true">
+                    <span class="field-chat-cloud-dot"></span>
+                    <span class="field-chat-cloud-text">Ask me!</span>
                 </span>
-                <span class="field-chat-launcher-copy">
-                    <span class="field-chat-launcher-label">Ask jrrd ai</span>
-                    <span class="field-chat-launcher-sub">jrrd.dev assistant</span>
+                <span class="field-chat-chibi" aria-hidden="true">
+                    <img class="field-chat-chibi-img" src="images/jared-chibi.webp" alt="" width="96" height="162" decoding="async">
+                    <span class="field-chat-chibi-shadow"></span>
+                    <span class="field-chat-chibi-close">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </span>
                 </span>
             </button>
         `;
@@ -211,8 +211,7 @@
 
         const panel = root.querySelector('.field-chat-panel');
         const launcher = root.querySelector('.field-chat-launcher');
-        const launcherLabel = root.querySelector('.field-chat-launcher-label');
-        const launcherSub = root.querySelector('.field-chat-launcher-sub');
+        const cloudText = root.querySelector('.field-chat-cloud-text');
         const closeBtn = root.querySelector('.field-chat-close');
         const clearBtn = root.querySelector('.field-chat-clear');
         const messagesEl = root.querySelector('.field-chat-messages');
@@ -428,9 +427,10 @@
             root.classList.toggle('is-open', isOpen);
             panel.setAttribute('aria-hidden', String(!isOpen));
             launcher.setAttribute('aria-expanded', String(isOpen));
-            launcher.setAttribute('aria-label', isOpen ? 'Close jrrd ai portfolio assistant' : 'Open jrrd ai portfolio assistant');
-            launcherLabel.textContent = isOpen ? 'Close AI' : 'Ask jrrd ai';
-            launcherSub.textContent = isOpen ? 'Esc to minimize' : 'jrrd.dev assistant';
+            launcher.setAttribute('aria-label', isOpen ? 'Close Jared portfolio AI assistant' : 'Open Jared portfolio AI assistant');
+            if (cloudText && !isOpen) {
+                cloudText.textContent = 'Ask me!';
+            }
 
             if (isOpen) {
                 if (!opts.silent) playSound('modalOpen');
