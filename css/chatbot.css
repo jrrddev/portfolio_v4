@@ -16,6 +16,13 @@
     align-items: flex-end;
     font-family: var(--sans);
     pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (pointer: fine) and (min-width: 47.01rem) {
+    body:has(.vernier-scrollbar.is-bottom-overlap.is-scrolling, .vernier-scrollbar.is-bottom-overlap.is-hovering, .vernier-scrollbar.is-bottom-overlap.is-dragging, .vernier-scrollbar.is-bottom-overlap.is-waypoint-hover) .field-chat-root:not(.is-open) {
+        transform: translate3d(-8rem, 0, 0);
+    }
 }
 
 .field-chat-root * {
@@ -671,6 +678,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .field-chat-root,
     .field-chat-panel,
     .field-chat-msg,
     .field-chat-launcher,

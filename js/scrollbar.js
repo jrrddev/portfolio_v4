@@ -87,10 +87,14 @@ export function initCustomScrollbar() {
         `;
 
         btn.addEventListener('pointerenter', () => {
+            hoveredWp = wpRef;
             scrollbar.classList.add('is-waypoint-hover');
+            syncBottomOverlap();
         });
         btn.addEventListener('pointerleave', () => {
+            if (hoveredWp === wpRef) hoveredWp = null;
             scrollbar.classList.remove('is-waypoint-hover');
+            syncBottomOverlap();
         });
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -102,7 +106,8 @@ export function initCustomScrollbar() {
         });
 
         waypointsContainer.appendChild(btn);
-        return { ...sec, btn, docTop: 0, targetY: 0, ratio: 0, lastOnDark: null };
+        const wpRef = { ...sec, btn, docTop: 0, targetY: 0, ratio: 0, lastOnDark: null };
+        return wpRef;
     });
 
     // Layout & geometry caches
@@ -144,6 +149,18 @@ export function initCustomScrollbar() {
     let lastRailDark = null;
     let lastShowBadge = null;
     let lastNearRight = false;
+    let lastBottomOverlap = null;
+    let hoveredWp = null;
+
+    function syncBottomOverlap() {
+        const bottomOverlap = hoveredWp
+            ? ((1 - hoveredWp.ratio) * railHeight < 135)
+            : (railHeight - readoutY < 135);
+        if (bottomOverlap !== lastBottomOverlap) {
+            lastBottomOverlap = bottomOverlap;
+            scrollbar.classList.toggle('is-bottom-overlap', bottomOverlap);
+        }
+    }
 
     // Pointer drag / scrub state
     let isDragging = false;
@@ -285,6 +302,7 @@ export function initCustomScrollbar() {
             lastReadoutY = nextReadoutY;
             if (readoutEl) readoutEl.style.translate = `0 calc(${nextReadoutY} - 50%)`;
         }
+        syncBottomOverlap();
         if (nextProgress !== lastProgress) {
             lastProgress = nextProgress;
             if (progressEl) progressEl.style.transform = `scaleY(${nextProgress})`;
