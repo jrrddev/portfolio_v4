@@ -515,6 +515,21 @@
     .toolkit li.toolkit-clone {
         display: inline-flex;
     }
+
+    .toolkit-more {
+        position: relative;
+        z-index: 2;
+        background: var(--ink);
+        border-left: 1px solid #789181;
+        padding-left: 0.85rem;
+        box-shadow: 5rem 0 0 1rem var(--ink);
+    }
+}
+
+@media (max-width: 28rem) {
+    .toolkit-more {
+        display: none;
+    }
 }
 
 @keyframes toolkit-marquee-ltr {
@@ -670,6 +685,48 @@
     background: var(--ink);
     color: var(--paper);
     border-color: var(--ink);
+}
+
+/* My skills interactive states */
+.toolkit-more {
+    transition: color 0.18s ease, transform 0.2s ease;
+}
+
+.skill-domain {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease, opacity 0.25s ease;
+}
+
+.skill-domain:hover {
+    border-color: var(--ink);
+    border-left: 3px solid var(--orange);
+    box-shadow: 6px 8px 0 rgba(25, 60, 50, 0.1);
+}
+
+.skill-domain.is-filtered-out {
+    display: none;
+}
+
+.skill-chip {
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.skill-chip--filterable:hover,
+.skill-chip--filterable:focus-visible {
+    --icon-react: #61DAFB;
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    box-shadow: 2px 3px 0 rgba(255, 113, 60, 0.45);
+    transform: translateY(-1px);
+}
+
+.skill-chip--filterable:hover .skill-chip__pip--working,
+.skill-chip--filterable:focus-visible .skill-chip__pip--working {
+    border-color: #c5d6c9;
+}
+
+.skill-proof-link {
+    transition: color 0.18s ease, border-color 0.18s ease;
 }
 
 /* Experience canvas backdrop */
@@ -948,6 +1005,7 @@ html.lenis body {
 .hero h1,
 .section-title,
 .project h3,
+.skill-domain h3,
 .field-record__hours strong,
 .field-record__entry h3,
 .research-copy h3,
@@ -966,6 +1024,8 @@ a,
 button,
 summary,
 .tags li,
+.skill-chip--filterable,
+.skill-proof-link,
 .compass {
     -webkit-tap-highlight-color: transparent;
 }
@@ -982,6 +1042,8 @@ summary,
 .certificate-close:active,
 .cert-zoom-btn:active,
 .tags li:active,
+.skill-chip--filterable:active,
+.skill-proof-link:active,
 .nav-links a:active {
     scale: 0.95;
 }

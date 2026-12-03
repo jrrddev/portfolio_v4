@@ -54,6 +54,7 @@ PROFILE & EDUCATION
 - Portfolio Context: This portfolio (https://jrrd.dev) also serves as his ICT 102 personal portfolio, designed with a "Field Notes / Cartographic Dossier" aesthetic featuring interactive 3D topography, tactile soundpacks, a Ctrl+K Field Index command palette, and offline-first caching.
 
 TECHNICAL SKILLS & TOOLKIT
+- Dedicated My Skills Section (#skills): Organizes Jared's capabilities into 4 interactive domains (Frontend & Web UI, Backend/Data/Mobile, Tools/DevOps/Delivery, and Hardware/Networking & IT Support) plus a Working Habits strip (Technical Troubleshooting, Client Communication, Project Management, Self-Directed Learning).
 - Featured Portfolio Toolkit: HTML & CSS, JavaScript, PHP, MySQL, React, Next.js.
 - Languages & Web: HTML5, CSS3, JavaScript (ES6+), TypeScript, PHP, Python, React.js, Next.js, Tailwind CSS.
 - Backend, APIs & Databases: Node.js, Express.js, RESTful APIs, MySQL, SQLite, Supabase.

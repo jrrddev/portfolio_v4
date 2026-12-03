@@ -174,6 +174,7 @@ export function initCommandPalette() {
         { label: 'Ask jrrd ai Assistant (Portfolio Q&A)', category: 'AI', sound: 'none', action: () => window.FieldChatbot?.open() },
         { label: 'Go to Profile & 3D Topography', category: 'Section', sound: 'click', action: () => location.hash = '#profile' },
         { label: 'Go to Selected Projects', category: 'Section', sound: 'click', action: () => location.hash = '#projects' },
+        { label: 'Go to My Skills & Tech Stack', category: 'Section', sound: 'click', action: () => location.hash = '#skills' },
         { label: 'Go to Experience & Education', category: 'Section', sound: 'click', action: () => location.hash = '#experience' },
         { label: 'Go to Research: The iFind Study', category: 'Section', sound: 'click', action: () => location.hash = '#research' },
         { label: 'Go to Certificates & Seminars', category: 'Section', sound: 'click', action: () => location.hash = '#training' },

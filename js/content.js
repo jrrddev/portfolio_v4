@@ -1,5 +1,6 @@
-// Counters, reveals, project filters, training toggle, certificates, and email copy
-import { prefersReducedMotion, playSound, showToast, copyTextToClipboard, onLayoutChange, scheduleLayoutRefresh } from './core.js';
+// Counters, reveals, project filters, skills, training toggle, certificates, and email copy
+import { prefersReducedMotion, playSound, showToast, copyTextToClipboard, onLayoutChange, scheduleLayoutRefresh, scrollBridge } from './core.js';
+import { hydrateSkillIcons } from './skills-icons.js';
 
 // Scroll progress, counters, and reveals
 export function initTelemetryAndReveals() {
@@ -87,7 +88,7 @@ export function initTelemetryAndReveals() {
 
     // Fade-in on scroll
     const revealTargets = document.querySelectorAll(
-        '.project, .field-record__body, .research-copy, .study-results, .training-record tbody tr'
+        '.project, .skill-domain, .skills-habits, .field-record__body, .research-copy, .study-results, .training-record tbody tr'
     );
     revealTargets.forEach((el, idx) => {
         el.classList.add('reveal-item');
@@ -259,6 +260,95 @@ export function initProjectFilters() {
                 else if (text === 'Next.js' || text === 'React' || text === 'Vite') applyFilter('React');
                 else if (text === 'TypeScript') applyFilter(isMobileCard ? 'Mobile' : 'React');
             });
+        });
+    });
+
+    // External project filter requests (from #skills chips/proof links)
+    window.addEventListener('field:filter-projects', (e) => {
+        const detail = e && e.detail ? e.detail : {};
+        const filter = detail.filter || 'all';
+        applyFilter(filter);
+        if (detail.skillLabel) {
+            showToast(`Filtered projects by ${detail.skillLabel}`);
+        }
+    });
+}
+
+
+// Skills icons, domain filter, and jump-to-projects triggers
+export function initSkillsSection() {
+    const skillsSection = document.querySelector('#skills');
+    if (!skillsSection) return;
+
+    hydrateSkillIcons(skillsSection);
+
+    const grid = skillsSection.querySelector('.skills-grid');
+    const domainCards = Array.from(skillsSection.querySelectorAll('.skill-domain'));
+    const domainBtns = Array.from(skillsSection.querySelectorAll('[data-skill-domain]'));
+
+    domainCards.forEach((card, idx) => {
+        card.style.viewTransitionName = `skill-domain-${idx}`;
+    });
+
+    const domainStepMap = { all: 0, frontend: 1, backend: 2, tools: 3, hardware: 4 };
+
+    function updateDomainDOM(domain) {
+        domainBtns.forEach((btn) => {
+            btn.classList.toggle('is-active', btn.dataset.skillDomain === domain);
+        });
+
+        let visibleCount = 0;
+        domainCards.forEach((card) => {
+            const matches = domain === 'all' || card.dataset.domain === domain;
+            card.classList.toggle('is-filtered-out', !matches);
+            if (matches) {
+                visibleCount++;
+                card.classList.add('is-visible');
+            }
+        });
+
+        if (grid) {
+            grid.classList.toggle('is-single-domain', visibleCount === 1);
+        }
+        scheduleLayoutRefresh();
+    }
+
+    function applyDomainFilter(domain) {
+        playSound('filter', { step: domainStepMap[domain] ?? 0 });
+        if (typeof document.startViewTransition === 'function' && !prefersReducedMotion) {
+            const transition = document.startViewTransition(() => updateDomainDOM(domain));
+            transition.finished.finally(scheduleLayoutRefresh);
+        } else {
+            updateDomainDOM(domain);
+        }
+    }
+
+    domainBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            applyDomainFilter(btn.dataset.skillDomain || 'all');
+        });
+    });
+
+    // Interactive skill chips and proof jump links -> filter #projects and scroll up
+    const projectsEl = document.getElementById('projects');
+    const jumpTriggers = skillsSection.querySelectorAll('[data-project-filter], [data-jump-filter]');
+
+    jumpTriggers.forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+            const filter = trigger.dataset.projectFilter || trigger.dataset.jumpFilter || 'all';
+            const skillLabel = trigger.dataset.skillName || filter;
+
+            window.dispatchEvent(new CustomEvent('field:filter-projects', {
+                detail: { filter, skillLabel }
+            }));
+
+            if (projectsEl) {
+                if (typeof scrollBridge.scrollTo === 'function') {
+                    scrollBridge.scrollTo(projectsEl, { offset: -74, duration: 1.0 });
+                } else {
+                    projectsEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+                }
+            }
         });
     });
 }

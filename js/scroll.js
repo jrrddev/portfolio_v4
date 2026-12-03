@@ -22,7 +22,7 @@ export function initLenisAndVelocitySkew() {
     let currentStretch = 1;
 
     const skewTargets = Array.from(document.querySelectorAll(
-        '.hero h1, .section-title, .project h3, .field-record__hours strong, .field-record__entry h3, .research-copy h3, .study-score, .training-record__title, .training-record__date strong'
+        '.hero h1, .section-title, .project h3, .skill-domain h3, .field-record__hours strong, .field-record__entry h3, .research-copy h3, .study-score, .training-record__title, .training-record__date strong'
     ));
     const visibleSkewTargets = new Set();
     let lastWrittenTransform = '';
@@ -245,6 +245,8 @@ export function initTactileMicroInteractions() {
             '.section-expand-btn',
             '.project-link',
             '.text-link',
+            '.toolkit-more',
+            '.skill-proof-link',
             '.record-link',
             '.certificate-close',
             '.cert-zoom-btn',
@@ -317,7 +319,7 @@ export function initTactileMicroInteractions() {
             let active = false;
             let cursorRafId = 0;
 
-            const interactiveHoverSelector = 'a, button, summary, input, .tags li, .compass, .vernier-rail, .vernier-waypoint';
+            const interactiveHoverSelector = 'a, button, summary, input, .tags li, .skill-chip--filterable, .compass, .vernier-rail, .vernier-waypoint';
             let lastHoverTarget = null;
             let lastHoverResult = false;
 
@@ -376,13 +378,15 @@ export function initTactileMicroInteractions() {
     }
 
     // Click sounds and tap ripple
-    const tapInteractiveSelector = 'a, button, summary, input, .tags li, .compass, .portrait-plate';
+    const tapInteractiveSelector = 'a, button, summary, input, .tags li, .skill-chip--filterable, .compass, .portrait-plate';
     const bespokeSoundSelector = [
         '.portrait-plate',
         '.compass',
         '.filter-btn',
         '.section-expand-btn',
         '.tags li',
+        '.skill-chip--filterable',
+        '.skill-proof-link[data-jump-filter]',
         '[popovertarget^="certificate-"]',
         '.certificate-close',
         '.cert-zoom-btn',
@@ -423,7 +427,7 @@ export function initTactileMicroInteractions() {
 
     // Subtle hover ticks on desktop
     if (window.matchMedia('(pointer: fine)').matches) {
-        const hoverDetentSelector = 'a, button, summary, .tags li, .vernier-waypoint';
+        const hoverDetentSelector = 'a, button, summary, .tags li, .skill-chip--filterable, .vernier-waypoint';
         let lastHoveredControl = null;
 
         document.addEventListener('pointerover', (e) => {

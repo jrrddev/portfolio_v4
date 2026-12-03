@@ -9,10 +9,11 @@ export function initCustomScrollbar() {
     const sectionDefs = [
         { id: 'profile', code: '01', label: 'Profile', scrollTarget: 0 },
         { id: 'projects', code: '02', label: 'Projects' },
-        { id: 'experience', code: '03', label: 'Experience' },
-        { id: 'research', code: '04', label: 'Research' },
-        { id: 'training', code: '05', label: 'Training' },
-        { id: 'contact', code: '06', label: 'Contact' }
+        { id: 'skills', code: '03', label: 'Skills' },
+        { id: 'experience', code: '04', label: 'Experience' },
+        { id: 'research', code: '05', label: 'Research' },
+        { id: 'training', code: '06', label: 'Training' },
+        { id: 'contact', code: '07', label: 'Contact' }
     ];
 
     const sections = sectionDefs

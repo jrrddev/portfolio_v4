@@ -1,6 +1,6 @@
 // Main entry point
 import { initHero3DTopography, initFieldRecordCanvas, initCompassAndTilt } from './terrain.js';
-import { initTelemetryAndReveals, initProjectFilters, initTrainingToggle, initCertificateZoom, initCopyEmailControls } from './content.js';
+import { initTelemetryAndReveals, initProjectFilters, initSkillsSection, initTrainingToggle, initCertificateZoom, initCopyEmailControls } from './content.js';
 import { initCommandPalette } from './command-palette.js';
 import { initLenisAndVelocitySkew, initTactileMicroInteractions, initAtmosphericPolish, initImageCachingAndPrefetch } from './scroll.js';
 import { initCustomScrollbar } from './scrollbar.js';
@@ -12,6 +12,7 @@ function init() {
     initCompassAndTilt();
     initTelemetryAndReveals();
     initProjectFilters();
+    initSkillsSection();
     initTrainingToggle();
     initCertificateZoom();
     initCopyEmailControls();
