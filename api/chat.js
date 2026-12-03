@@ -7,7 +7,7 @@ const MAX_MESSAGE_LENGTH = 600;
 const MAX_HISTORY_ITEMS = 8;
 const MAX_HISTORY_ITEM_LENGTH = 800;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 20;
+const RATE_LIMIT_MAX_REQUESTS = 10;
 
 const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-latest'];
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
