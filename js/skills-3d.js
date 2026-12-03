@@ -71,9 +71,9 @@ function computeFlankMetrics(stickyEl, gridEl) {
     const gridRightPx = gridRect.right - stickyRect.left;
     const leftMarginPx = gridLeftPx;
     const rightMarginPx = W - gridRightPx;
-    const usableMarginPx = Math.min(leftMarginPx, Math.max(0, rightMarginPx - 34));
+    const usableMarginPx = Math.min(leftMarginPx, Math.max(0, rightMarginPx - 22));
 
-    if (usableMarginPx < 44) {
+    if (usableMarginPx < 24) {
         return { visible: false, W, H };
     }
 
@@ -83,10 +83,10 @@ function computeFlankMetrics(stickyEl, gridEl) {
     const worldW = worldH * (W / H);
     const pxToWorld = worldH / H;
 
-    const tilePx = clamp(usableMarginPx * 0.68, 58, 92);
+    const tilePx = clamp(usableMarginPx * 0.78, 42, 92);
     const tileWorldScale = (tilePx * pxToWorld) / 1.24;
     const extraGutterPx = Math.min(150, Math.max(0, usableMarginPx - tilePx * 1.15));
-    const gapFromBox = tilePx * 0.56 + 10;
+    const gapFromBox = tilePx * 0.54 + (usableMarginPx < 64 ? 5 : 10);
 
     const toWorldX = (px) => ((px / W) - 0.5) * worldW;
     const toWorldY = (py) => (0.5 - (py / H)) * worldH;
@@ -98,11 +98,11 @@ function computeFlankMetrics(stickyEl, gridEl) {
 
         let restPx;
         if (item.side < 0) {
-            const minLeftPx = tilePx * 0.56 + 10;
+            const minLeftPx = tilePx * 0.52 + 6;
             const rawLeftPx = gridLeftPx - gapFromBox - extraGutterPx * item.outBias;
             restPx = Math.max(minLeftPx, Math.min(gridLeftPx - tilePx * 0.42, rawLeftPx));
         } else {
-            const maxRightPx = W - 38 - tilePx * 0.56;
+            const maxRightPx = W - 22 - tilePx * 0.52;
             const rawRightPx = gridRightPx + gapFromBox + extraGutterPx * item.outBias;
             restPx = Math.min(maxRightPx, Math.max(gridRightPx + tilePx * 0.42, rawRightPx));
         }
