@@ -51,7 +51,7 @@
     const SECTION_QUIPS = {
         projects: { text: 'Which project caught your eye?', mood: 'smirk' },
         skills: { text: 'Spot a favorite tech stack here?', mood: 'excited' },
-        experience: { text: 'Curious about my TMC Iloilo stint?', mood: 'cozy' },
+        experience: { text: 'Curious about my TMC Iloilo experience?', mood: 'cozy' },
         research: { text: 'Want the TL;DR on iFind’s study?', mood: 'surprised' },
         training: { text: 'Wonder what TESDA NC II covers?', mood: 'thinking' },
         contact: { text: 'Thinking of reaching out today?', mood: 'wave' }
