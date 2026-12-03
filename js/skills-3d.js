@@ -1,4 +1,4 @@
-// Three.js 3D language icons peeking beside #skills boxes on scroll
+// Three.js bare original 3D language icons peeking beside #skills boxes on scroll
 import { SKILL_ICONS } from './skills-icons.js';
 import { prefersReducedMotion, perfState, onLayoutChange } from './core.js';
 
@@ -6,17 +6,17 @@ const THREE_CDN_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.mo
 
 const FLANK_NODES = [
     // Left flank (side: -1)
-    { key: 'html5', short: 'HTML5', label: 'HTML5', domain: 'frontend', tier: 'core', accent: '#E34F26', side: -1, rowIdx: 0, yFrac: 0.16, outBias: 0.18 },
-    { key: 'css3', short: 'CSS3', label: 'CSS3', domain: 'frontend', tier: 'core', accent: '#1572B6', side: -1, rowIdx: 1, yFrac: 0.33, outBias: 0.56 },
-    { key: 'javascript', short: 'JS', label: 'JavaScript (ES6+)', domain: 'frontend', tier: 'core', accent: '#E5B800', side: -1, rowIdx: 2, yFrac: 0.50, outBias: 0.08 },
-    { key: 'typescript', short: 'TS', label: 'TypeScript', domain: 'frontend', tier: 'core', accent: '#3178C6', side: -1, rowIdx: 3, yFrac: 0.67, outBias: 0.52 },
-    { key: 'react', short: 'REACT', label: 'React', domain: 'frontend', tier: 'core', accent: '#087EA4', side: -1, rowIdx: 4, yFrac: 0.84, outBias: 0.20 },
+    { key: 'html5', domain: 'frontend', side: -1, rowIdx: 0, yFrac: 0.16, outBias: 0.18 },
+    { key: 'css3', domain: 'frontend', side: -1, rowIdx: 1, yFrac: 0.33, outBias: 0.56 },
+    { key: 'javascript', domain: 'frontend', side: -1, rowIdx: 2, yFrac: 0.50, outBias: 0.08 },
+    { key: 'typescript', domain: 'frontend', side: -1, rowIdx: 3, yFrac: 0.67, outBias: 0.52 },
+    { key: 'react', domain: 'frontend', side: -1, rowIdx: 4, yFrac: 0.84, outBias: 0.20 },
     // Right flank (side: +1)
-    { key: 'php', short: 'PHP', label: 'PHP', domain: 'backend', tier: 'core', accent: '#777BB4', side: 1, rowIdx: 0, yFrac: 0.17, outBias: 0.22 },
-    { key: 'mysql', short: 'MYSQL', label: 'MySQL', domain: 'backend', tier: 'core', accent: '#00758F', side: 1, rowIdx: 1, yFrac: 0.34, outBias: 0.58 },
-    { key: 'python', short: 'PYTHON', label: 'Python', domain: 'backend', tier: 'working', accent: '#3776AB', side: 1, rowIdx: 2, yFrac: 0.51, outBias: 0.10 },
-    { key: 'nodejs', short: 'NODE', label: 'Node.js', domain: 'backend', tier: 'working', accent: '#5FA04E', side: 1, rowIdx: 3, yFrac: 0.68, outBias: 0.54 },
-    { key: 'git', short: 'GIT', label: 'Git', domain: 'tools', tier: 'core', accent: '#F05032', side: 1, rowIdx: 4, yFrac: 0.85, outBias: 0.24 }
+    { key: 'php', domain: 'backend', side: 1, rowIdx: 0, yFrac: 0.17, outBias: 0.22 },
+    { key: 'mysql', domain: 'backend', side: 1, rowIdx: 1, yFrac: 0.34, outBias: 0.58 },
+    { key: 'python', domain: 'backend', side: 1, rowIdx: 2, yFrac: 0.51, outBias: 0.10 },
+    { key: 'nodejs', domain: 'backend', side: 1, rowIdx: 3, yFrac: 0.68, outBias: 0.54 },
+    { key: 'git', domain: 'tools', side: 1, rowIdx: 4, yFrac: 0.85, outBias: 0.24 }
 ];
 
 function clamp(v, min, max) {
@@ -131,123 +131,26 @@ function computeFlankMetrics(stickyEl, gridEl) {
     };
 }
 
-function createRoundedRectShape(THREE, width, height, radius) {
-    const shape = new THREE.Shape();
-    const hw = width * 0.5;
-    const hh = height * 0.5;
-    const r = Math.min(radius, hw, hh);
-    shape.moveTo(-hw + r, -hh);
-    shape.lineTo(hw - r, -hh);
-    shape.quadraticCurveTo(hw, -hh, hw, -hh + r);
-    shape.lineTo(hw, hh - r);
-    shape.quadraticCurveTo(hw, hh, hw - r, hh);
-    shape.lineTo(-hw + r, hh);
-    shape.quadraticCurveTo(-hw, hh, -hw, hh - r);
-    shape.lineTo(-hw, -hh + r);
-    shape.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
-    return shape;
-}
+function createBareIconTextures(THREE, item, maxAnisotropy) {
+    const faceSize = 512;
+    const faceCanvas = document.createElement('canvas');
+    faceCanvas.width = faceSize;
+    faceCanvas.height = faceSize;
+    const faceCtx = faceCanvas.getContext('2d');
 
-function createNormalizedRoundedFaceGeometry(THREE, size, radius) {
-    const shape = createRoundedRectShape(THREE, size, size, radius);
-    const geo = new THREE.ShapeGeometry(shape, 10);
-    const posAttr = geo.attributes.position;
-    const uvAttr = geo.attributes.uv;
-    const half = size * 0.5;
-    for (let i = 0; i < posAttr.count; i++) {
-        const x = posAttr.getX(i);
-        const y = posAttr.getY(i);
-        uvAttr.setXY(i, (x + half) / size, (y + half) / size);
-    }
-    uvAttr.needsUpdate = true;
-    return geo;
-}
+    const shadowSize = 256;
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = shadowSize;
+    shadowCanvas.height = shadowSize;
+    const shadowCtx = shadowCanvas.getContext('2d');
 
-function createRoundedLoopGeometry(THREE, size, radius) {
-    const shape = createRoundedRectShape(THREE, size, size, radius);
-    const points = shape.getPoints(48);
-    return new THREE.BufferGeometry().setFromPoints(points);
-}
+    const faceTex = new THREE.CanvasTexture(faceCanvas);
+    faceTex.colorSpace = THREE.SRGBColorSpace;
+    faceTex.anisotropy = Math.min(8, maxAnisotropy || 4);
 
-function drawRoundedRectPath(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-}
-
-function createTileFaceTexture(THREE, item, maxAnisotropy) {
-    const size = 512;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-
-    function paintFace(svgImg) {
-        ctx.clearRect(0, 0, size, size);
-
-        // Warm archival ivory card surface
-        const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, '#fffef9');
-        grad.addColorStop(0.58, '#fffdf5');
-        grad.addColorStop(1, '#f2eee0');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, size, size);
-
-        // Hairline archival border
-        ctx.strokeStyle = 'rgba(181, 187, 174, 0.82)';
-        ctx.lineWidth = 4;
-        drawRoundedRectPath(ctx, 22, 22, size - 44, size - 44, 34);
-        ctx.stroke();
-
-        // Proficiency diamond pip in upper-right
-        ctx.save();
-        ctx.translate(size - 58, 58);
-        ctx.rotate(Math.PI * 0.25);
-        if (item.tier === 'core') {
-            ctx.fillStyle = '#ff713c';
-            ctx.fillRect(-9, -9, 18, 18);
-        } else {
-            ctx.strokeStyle = '#6b7f72';
-            ctx.lineWidth = 3.5;
-            ctx.strokeRect(-8, -8, 16, 16);
-        }
-        ctx.restore();
-
-        // Brand color accent bar at bottom
-        ctx.fillStyle = item.accent || '#193c32';
-        drawRoundedRectPath(ctx, 146, size - 48, size - 292, 10, 5);
-        ctx.fill();
-
-        // Minimal uppercase label below icon
-        ctx.fillStyle = '#193c32';
-        ctx.font = '700 34px "DM Sans", Arial, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(item.short, size * 0.5, size - 88);
-
-        // Bold centered SVG icon
-        if (svgImg) {
-            const iconBox = 256;
-            const ix = (size - iconBox) * 0.5;
-            const iy = 72;
-            ctx.drawImage(svgImg, ix, iy, iconBox, iconBox);
-        }
-    }
-
-    paintFace(null);
-
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = Math.min(8, maxAnisotropy || 4);
-    texture.needsUpdate = true;
+    const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+    shadowTex.colorSpace = THREE.SRGBColorSpace;
+    shadowTex.anisotropy = 2;
 
     const rawSvg = SKILL_ICONS[item.key];
     if (rawSvg) {
@@ -255,17 +158,35 @@ function createTileFaceTexture(THREE, item, maxAnisotropy) {
             .replace(/<svg\b/, '<svg xmlns="http://www.w3.org/2000/svg"')
             .replace(/currentColor/g, '#193c32')
             .replace(/var\(--icon-react,\s*#087EA4\)/g, '#087EA4')
-            .replace(/width="18"\s+height="18"/, 'width="256" height="256"');
+            .replace(/width="18"\s+height="18"/, 'width="440" height="440"');
+
         const img = new Image();
         img.decoding = 'async';
         img.onload = () => {
-            paintFace(img);
-            texture.needsUpdate = true;
+            // Bare icon face on fully transparent 512x512 canvas
+            faceCtx.clearRect(0, 0, faceSize, faceSize);
+            faceCtx.drawImage(img, 36, 36, 440, 440);
+            faceTex.needsUpdate = true;
+
+            // Soft silhouette shadow on transparent 256x256 canvas
+            shadowCtx.clearRect(0, 0, shadowSize, shadowSize);
+            shadowCtx.save();
+            if ('filter' in shadowCtx) {
+                shadowCtx.filter = 'blur(8px)';
+            }
+            shadowCtx.drawImage(img, 20, 20, 216, 216);
+            shadowCtx.restore();
+            shadowCtx.save();
+            shadowCtx.globalCompositeOperation = 'source-in';
+            shadowCtx.fillStyle = 'rgba(25, 60, 50, 0.24)';
+            shadowCtx.fillRect(0, 0, shadowSize, shadowSize);
+            shadowCtx.restore();
+            shadowTex.needsUpdate = true;
         };
         img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(standaloneSvg)}`;
     }
 
-    return texture;
+    return { faceTex, shadowTex };
 }
 
 function initCss3DFallback(flanksEl, stickyEl, skillsSection, gridEl) {
@@ -284,11 +205,7 @@ function initCss3DFallback(flanksEl, stickyEl, skillsSection, gridEl) {
     const cards = FLANK_NODES.map((item, idx) => {
         const el = document.createElement('div');
         el.className = 'skills-3d-fallback__tile';
-        el.innerHTML = `
-            <span class="skills-3d-fallback__icon">${SKILL_ICONS[item.key] || ''}</span>
-            <span class="skills-3d-fallback__label">${item.short}</span>
-        `;
-        el.style.setProperty('--tile-accent', item.accent);
+        el.innerHTML = `<span class="skills-3d-fallback__icon">${SKILL_ICONS[item.key] || ''}</span>`;
         fallbackEl.appendChild(el);
         return { item, idx, el };
     });
@@ -434,8 +351,6 @@ export function initSkills3DShowcase() {
             }
 
             renderer.outputColorSpace = THREE.SRGBColorSpace;
-            renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.06;
 
             const maxAnisotropy = renderer.capabilities.getMaxAnisotropy
                 ? renderer.capabilities.getMaxAnisotropy()
@@ -445,76 +360,48 @@ export function initSkills3DShowcase() {
             const camera = new THREE.PerspectiveCamera(34, 16 / 9, 0.1, 60);
             camera.position.set(0, 0, 12);
 
-            // Warm studio + terracotta rim lighting
-            const hemiLight = new THREE.HemisphereLight(0xfffdf5, 0xd6dec8, 1.4);
-            scene.add(hemiLight);
+            const iconPlaneGeo = new THREE.PlaneGeometry(1.24, 1.24);
+            const shadowPlaneGeo = new THREE.PlaneGeometry(1.36, 1.36);
+            const depthOffsets = [0.04, 0.02, 0.0, -0.02, -0.04, -0.06];
 
-            const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
-            keyLight.position.set(3.5, 5.5, 8.5);
-            scene.add(keyLight);
-
-            const rimLight = new THREE.DirectionalLight(0xff9a6c, 0.8);
-            rimLight.position.set(-5.0, -2.5, 5.2);
-            scene.add(rimLight);
-
-            const fillLight = new THREE.DirectionalLight(0xcfe0d3, 0.55);
-            fillLight.position.set(0, -4.5, 6.0);
-            scene.add(fillLight);
-
-            // Shared beveled rounded tile geometry + normalized face + subtle orange rim
-            const tileShape = createRoundedRectShape(THREE, 1.24, 1.24, 0.17);
-            const bodyGeo = new THREE.ExtrudeGeometry(tileShape, {
-                depth: 0.14,
-                bevelEnabled: true,
-                bevelThickness: 0.042,
-                bevelSize: 0.036,
-                bevelSegments: 4,
-                curveSegments: 10
-            });
-            bodyGeo.center();
-
-            const faceGeo = createNormalizedRoundedFaceGeometry(THREE, 1.12, 0.13);
-            const rimGeo = createRoundedLoopGeometry(THREE, 1.2, 0.155);
-
-            const tiles = FLANK_NODES.map((item, idx) => {
+            const icons = FLANK_NODES.map((item, idx) => {
                 const group = new THREE.Group();
+                const { faceTex, shadowTex } = createBareIconTextures(THREE, item, maxAnisotropy);
 
-                const bodyFrontMat = new THREE.MeshStandardMaterial({
-                    color: 0xf7f5ed,
-                    roughness: 0.4,
-                    metalness: 0.06,
-                    transparent: true,
-                    opacity: 0
-                });
-                const bodySideMat = new THREE.MeshStandardMaterial({
-                    color: 0xc8d3c3,
-                    roughness: 0.54,
-                    metalness: 0.1,
-                    transparent: true,
-                    opacity: 0
-                });
-                const bodyMesh = new THREE.Mesh(bodyGeo, [bodyFrontMat, bodySideMat]);
-                group.add(bodyMesh);
-
-                const faceTex = createTileFaceTexture(THREE, item, maxAnisotropy);
                 const faceMat = new THREE.MeshBasicMaterial({
                     map: faceTex,
                     transparent: true,
-                    opacity: 0
+                    alphaTest: 0.04,
+                    opacity: 0,
+                    side: THREE.DoubleSide
                 });
-                const faceMesh = new THREE.Mesh(faceGeo, faceMat);
-                faceMesh.position.z = 0.114;
+                const faceMesh = new THREE.Mesh(iconPlaneGeo, faceMat);
+                faceMesh.position.z = 0.06;
                 group.add(faceMesh);
 
-                const rimMat = new THREE.LineBasicMaterial({
-                    color: 0xff713c,
+                const depthMat = new THREE.MeshBasicMaterial({
+                    map: faceTex,
+                    color: 0x52685d,
+                    transparent: true,
+                    alphaTest: 0.14,
+                    opacity: 0,
+                    side: THREE.DoubleSide
+                });
+                depthOffsets.forEach((zPos) => {
+                    const sliceMesh = new THREE.Mesh(iconPlaneGeo, depthMat);
+                    sliceMesh.position.z = zPos;
+                    group.add(sliceMesh);
+                });
+
+                const shadowMat = new THREE.MeshBasicMaterial({
+                    map: shadowTex,
                     transparent: true,
                     opacity: 0,
                     depthWrite: false
                 });
-                const rimLine = new THREE.LineLoop(rimGeo, rimMat);
-                rimLine.position.z = 0.118;
-                group.add(rimLine);
+                const shadowMesh = new THREE.Mesh(shadowPlaneGeo, shadowMat);
+                shadowMesh.position.z = -0.18;
+                group.add(shadowMesh);
 
                 scene.add(group);
 
@@ -522,10 +409,9 @@ export function initSkills3DShowcase() {
                     index: idx,
                     item,
                     group,
-                    bodyFrontMat,
-                    bodySideMat,
                     faceMat,
-                    rimMat,
+                    depthMat,
+                    shadowMat,
                     hiddenX: 0,
                     restX: 0,
                     restY: 0,
@@ -553,7 +439,7 @@ export function initSkills3DShowcase() {
                 camera.updateProjectionMatrix();
 
                 metrics.slots.forEach((slot, i) => {
-                    const t = tiles[i];
+                    const t = icons[i];
                     if (!t) return;
                     t.hiddenX = slot.hiddenX;
                     t.restX = slot.restX;
@@ -597,8 +483,8 @@ export function initSkills3DShowcase() {
 
             function renderFrame(now) {
                 if (!metrics.visible) {
-                    for (let i = 0; i < tiles.length; i++) {
-                        tiles[i].group.visible = false;
+                    for (let i = 0; i < icons.length; i++) {
+                        icons[i].group.visible = false;
                     }
                     return;
                 }
@@ -623,8 +509,8 @@ export function initSkills3DShowcase() {
 
                 const subtleScrollParallax = prefersReducedMotion ? 0 : (0.5 - sectionFrac) * 0.32;
 
-                for (let i = 0; i < tiles.length; i++) {
-                    const t = tiles[i];
+                for (let i = 0; i < icons.length; i++) {
+                    const t = icons[i];
                     const item = t.item;
                     const side = item.side;
                     const stagger = item.rowIdx * 0.065;
@@ -663,7 +549,7 @@ export function initSkills3DShowcase() {
 
                     t.group.position.set(posX, posY, posZ);
 
-                    // Turn smoothly from tucked edge-on to angled 3D showcase, then edge-on away
+                    // Turn smoothly from tucked edge-on to angled 3D presentation, then edge-on away
                     const idleTiltX = prefersReducedMotion ? 0 : Math.cos(timeSec * 1.05 + i * 0.7) * 0.05 * presence;
                     const rotX = (1 - enterP) * 0.38 - exitP * 0.42 + idleTiltX - smoothPtrY * 0.12;
                     const rotY = -side * 0.28 + (1 - enterP) * (-side * 0.87) + exitP * (side * 1.15) + smoothPtrX * 0.18;
@@ -678,15 +564,11 @@ export function initSkills3DShowcase() {
                     t.group.scale.setScalar(finalScale);
 
                     const writeDepth = alpha > 0.85;
-                    t.bodyFrontMat.opacity = alpha;
-                    t.bodySideMat.opacity = alpha;
                     t.faceMat.opacity = alpha;
-                    t.bodyFrontMat.depthWrite = writeDepth;
-                    t.bodySideMat.depthWrite = writeDepth;
+                    t.depthMat.opacity = alpha;
+                    t.shadowMat.opacity = alpha * 0.72;
                     t.faceMat.depthWrite = writeDepth;
-
-                    const rimOpacity = activeDomain !== 'all' && activeDomain !== 'hardware' && matchesDomain ? 0.58 : 0.16;
-                    t.rimMat.opacity = alpha * rimOpacity;
+                    t.depthMat.depthWrite = writeDepth;
                 }
 
                 renderer.render(scene, camera);
