@@ -17,26 +17,44 @@
         { label: 'Contact & resume', prompt: 'How can I contact Jared or view his resume?' }
     ];
 
+    const CHIBI_EMOTIONS = [
+        'wave',
+        'laugh',
+        'surprised',
+        'smirk',
+        'excited',
+        'cozy',
+        'thinking',
+        'wink',
+        'sad'
+    ];
+
     const CLOUD_MESSAGES = [
-        { text: 'Hey! Ask me anything 👋', mood: 'wave' },
-        { text: 'Curious about my projects?', mood: 'peek-look' },
-        { text: 'Ask about Dalina & QuickSnap!', mood: 'cool-glint' },
-        { text: 'Want to see my tech stack?', mood: 'hop' },
-        { text: 'Need my resume or GitHub?', mood: 'wave' },
-        { text: 'Looking for a web developer?', mood: 'groove' },
-        { text: 'Ask about BakalSnap & A1Tracker', mood: 'peek-look' },
-        { text: 'Click me to chat with jrrd ai!', mood: 'wave' },
-        { text: 'Ask me how to get in touch', mood: 'hop' },
-        { text: 'Hi from Iloilo, PH!', mood: 'cool-glint' }
+        { text: 'Wait—what brought you here today?', mood: 'surprised' },
+        { text: 'Want to see what I’ve been building?', mood: 'excited' },
+        { text: 'Guess which stack I use the most?', mood: 'wink' },
+        { text: 'Curious how Dalina went live?', mood: 'thinking' },
+        { text: 'Ever tried a browser photobooth?', mood: 'smirk' },
+        { text: 'Wonder what scored 4.50 / 5?', mood: 'surprised' },
+        { text: 'Looking for a full-stack dev?', mood: 'wink' },
+        { text: 'Wait—have you seen BakalSnap?', mood: 'excited' },
+        { text: 'How did 80 hospital hrs go?', mood: 'thinking' },
+        { text: 'Need help finding something here?', mood: 'wave' },
+        { text: 'Want the quick tour of jrrd.dev?', mood: 'laugh' },
+        { text: 'Curious what’s behind A1Tracker?', mood: 'smirk' },
+        { text: 'Do I build mobile apps too?', mood: 'thinking' },
+        { text: 'Want to peek at my resume?', mood: 'cozy' },
+        { text: 'Building something cool yourself?', mood: 'excited' },
+        { text: 'Got a question for Jared?', mood: 'wave' }
     ];
 
     const SECTION_QUIPS = {
-        projects: { text: 'Built 9 projects — ask about any!', mood: 'peek-look' },
-        skills: { text: 'Full-stack JS, PHP, React & SQL!', mood: 'hop' },
-        experience: { text: '80 hrs IT immersion at TMC Iloilo', mood: 'cool-glint' },
-        research: { text: 'iFind scored 4.50/5 ISO 25010!', mood: 'peek-look' },
-        training: { text: 'TESDA NC II & 10+ trainings!', mood: 'hop' },
-        contact: { text: 'Say hi or ask me directly here 👋', mood: 'wave' }
+        projects: { text: 'Which project caught your eye?', mood: 'smirk' },
+        skills: { text: 'Spot a favorite tech stack here?', mood: 'excited' },
+        experience: { text: 'Curious about my TMC Iloilo stint?', mood: 'cozy' },
+        research: { text: 'Want the TL;DR on iFind’s study?', mood: 'surprised' },
+        training: { text: 'Wonder what TESDA NC II covers?', mood: 'thinking' },
+        contact: { text: 'Thinking of reaching out today?', mood: 'wave' }
     };
 
     function playSound(eventName, opts) {
@@ -149,14 +167,20 @@
         let isOpen = false;
         let isLoading = false;
         let isHoveringLauncher = false;
-        let cloudIndex = 0;
+        let cloudIndex = Math.floor(Math.random() * CLOUD_MESSAGES.length);
         let cloudSwapTimer = null;
         let cloudPopTimer = null;
         let emoteTimer = null;
+        let emotePopTimer = null;
+        let currentEmotion = 'wave';
         let lastSectionId = '';
         let lastSectionQuipAt = 0;
         let lastFailedMessage = '';
         let history = loadStoredHistory();
+
+        const emotionLayersHtml = CHIBI_EMOTIONS.map((name) => (
+            `<img class="field-chat-emotion${name === 'wave' ? ' is-active' : ''}" data-emotion="${name}" src="images/chibi/${name}.webp" alt="" width="304" height="320" decoding="async">`
+        )).join('');
 
         const root = document.createElement('aside');
         root.className = 'field-chat-root';
@@ -166,7 +190,7 @@
                 <header class="field-chat-header">
                     <div class="field-chat-identity">
                         <span class="field-chat-badge field-chat-badge--avatar" aria-hidden="true">
-                            <img src="images/jared-chibi.webp" alt="" width="36" height="36" decoding="async">
+                            <img src="images/chibi/wave.webp" alt="" width="36" height="36" decoding="async">
                         </span>
                         <div class="field-chat-title-wrap">
                             <h2 class="field-chat-title" id="field-chat-heading">
@@ -221,25 +245,18 @@
             >
                 <span class="field-chat-cloud" aria-hidden="true">
                     <span class="field-chat-cloud-dot"></span>
-                    <span class="field-chat-cloud-text">${CLOUD_MESSAGES[0].text}</span>
+                    <span class="field-chat-cloud-text">${CLOUD_MESSAGES[cloudIndex].text}</span>
                 </span>
                 <span class="field-chat-chibi" data-chibi-state="wave" aria-hidden="true">
                     <span class="field-chat-chibi-rig">
-                        <span class="field-chat-chibi-torso-wrap">
-                            <img class="field-chat-chibi-layer field-chat-chibi-torso" src="images/jared-chibi-torso.webp" alt="" width="304" height="368" decoding="async">
-                            <img class="field-chat-chibi-layer field-chat-chibi-arm" src="images/jared-chibi-arm.webp" alt="" width="304" height="368" decoding="async">
-                        </span>
-                        <span class="field-chat-chibi-head-wrap">
-                            <span class="field-chat-chibi-head">
-                                <img class="field-chat-chibi-layer" src="images/jared-chibi-head.webp" alt="" width="304" height="368" decoding="async">
-                                <span class="field-chat-chibi-glint"></span>
-                            </span>
+                        <span class="field-chat-chibi-stage">
+                            ${emotionLayersHtml}
                         </span>
                     </span>
                     <span class="field-chat-chibi-fx">
                         <span class="field-chat-fx-sparkle field-chat-fx-sparkle--a">✦</span>
                         <span class="field-chat-fx-sparkle field-chat-fx-sparkle--b">✦</span>
-                        <span class="field-chat-fx-note">♪</span>
+                        <span class="field-chat-fx-heart">♥</span>
                         <span class="field-chat-fx-think"><i></i><i></i><i></i></span>
                     </span>
                     <span class="field-chat-chibi-shadow"></span>
@@ -258,6 +275,9 @@
         const panel = root.querySelector('.field-chat-panel');
         const launcher = root.querySelector('.field-chat-launcher');
         const chibiEl = root.querySelector('.field-chat-chibi');
+        const rigEl = root.querySelector('.field-chat-chibi-rig');
+        const emotionImgs = Array.from(root.querySelectorAll('.field-chat-emotion'));
+        const headerAvatarImg = root.querySelector('.field-chat-badge--avatar img');
         const cloudEl = root.querySelector('.field-chat-cloud');
         const cloudText = root.querySelector('.field-chat-cloud-text');
         const closeBtn = root.querySelector('.field-chat-close');
@@ -416,7 +436,7 @@
             messagesEl.appendChild(typingNode);
             scrollToBottom();
             playSound('navTick');
-            triggerEmote('thinking', 60000);
+            setEmotion('thinking', 0);
 
             try {
                 const res = await fetch(API_ENDPOINT, {
@@ -438,7 +458,7 @@
                         createMessageElement('model', errMsg, { isError: true, retryable: res.status !== 400 })
                     );
                     scrollToBottom();
-                    triggerEmote('peek-look', 1500);
+                    setEmotion('sad', 2600);
                     return;
                 }
 
@@ -452,7 +472,7 @@
                 messagesEl.appendChild(createMessageElement('model', replyItem.text, { guardrail: replyItem.guardrail }));
                 scrollToBottom();
                 playSound('success');
-                triggerEmote('celebrate', 1600);
+                setEmotion('laugh', 2200);
             } catch (_) {
                 typingNode.remove();
                 lastFailedMessage = text;
@@ -464,7 +484,7 @@
                     )
                 );
                 scrollToBottom();
-                triggerEmote('peek-look', 1500);
+                setEmotion('sad', 2600);
             } finally {
                 isLoading = false;
                 updateCounter();
@@ -487,12 +507,12 @@
 
             if (isOpen) {
                 if (!opts.silent) playSound('modalOpen');
-                triggerEmote(isLoading ? 'thinking' : 'celebrate', 1300);
+                setEmotion(isLoading ? 'thinking' : 'excited', isLoading ? 0 : 1500);
                 scrollToBottom();
                 setTimeout(() => input.focus(), 80);
             } else {
                 if (!opts.silent) playSound('modalClose');
-                triggerEmote('wave', 1600);
+                setEmotion('wave', 0);
                 if (opts.restoreFocus) launcher.focus();
             }
         }
@@ -504,18 +524,40 @@
             saveStoredHistory(history);
             renderThread();
             playSound('filter', { step: 0 });
+            setEmotion('surprised', 1100);
             input.focus();
         }
 
-        function triggerEmote(mood, durationMs = 2400) {
-            if (!chibiEl || reducedMotionQuery.matches) return;
-            const nextMood = isLoading && mood !== 'thinking' ? 'thinking' : (mood || 'idle');
-            chibiEl.dataset.chibiState = nextMood;
+        function setEmotion(mood, durationMs = 0) {
+            const safeMood = CHIBI_EMOTIONS.includes(mood) ? mood : 'wave';
+            const nextMood = isLoading && safeMood !== 'thinking' ? 'thinking' : safeMood;
+            const changed = nextMood !== currentEmotion;
+            currentEmotion = nextMood;
+
+            if (chibiEl) {
+                chibiEl.dataset.chibiState = nextMood;
+            }
+            emotionImgs.forEach((img) => {
+                img.classList.toggle('is-active', img.dataset.emotion === nextMood);
+            });
+            if (headerAvatarImg) {
+                headerAvatarImg.src = `images/chibi/${nextMood}.webp`;
+            }
+
+            if (changed && rigEl && !reducedMotionQuery.matches) {
+                rigEl.classList.remove('is-emote-pop');
+                void rigEl.offsetWidth;
+                rigEl.classList.add('is-emote-pop');
+                clearTimeout(emotePopTimer);
+                emotePopTimer = setTimeout(() => rigEl.classList.remove('is-emote-pop'), 340);
+            }
+
             clearTimeout(emoteTimer);
-            if (nextMood !== 'idle' && durationMs > 0) {
+            if (nextMood !== 'thinking' && durationMs > 0) {
                 emoteTimer = setTimeout(() => {
                     if (!isLoading) {
-                        chibiEl.dataset.chibiState = 'idle';
+                        const restMood = isOpen ? 'cozy' : (CLOUD_MESSAGES[cloudIndex]?.mood || 'wave');
+                        setEmotion(restMood, 0);
                     }
                 }, durationMs);
             }
@@ -533,7 +575,7 @@
                 cloudEl.classList.add('is-popping');
                 clearTimeout(cloudPopTimer);
                 cloudPopTimer = setTimeout(() => cloudEl.classList.remove('is-popping'), 320);
-                if (mood) triggerEmote(mood, 2500);
+                if (mood) setEmotion(mood, 0);
             }, 180);
         }
 
@@ -541,12 +583,18 @@
             if (!cloudEl || !cloudText || isOpen || isHoveringLauncher || document.hidden || reducedMotionQuery.matches) {
                 return;
             }
-            cloudIndex = (cloudIndex + 1) % CLOUD_MESSAGES.length;
+            let nextIndex = cloudIndex;
+            if (CLOUD_MESSAGES.length > 1) {
+                while (nextIndex === cloudIndex) {
+                    nextIndex = Math.floor(Math.random() * CLOUD_MESSAGES.length);
+                }
+            }
+            cloudIndex = nextIndex;
             const next = CLOUD_MESSAGES[cloudIndex];
             showCloudMessage(next.text, next.mood);
         }
 
-        // Subtle section-aware peek/hop & occasional quip
+        // Subtle section-aware emotion reactions & occasional quip
         if (typeof IntersectionObserver === 'function') {
             const sectionIds = Object.keys(SECTION_QUIPS);
             let observerReady = false;
@@ -567,7 +615,7 @@
                         lastSectionQuipAt = now;
                         showCloudMessage(quip.text, quip.mood);
                     } else {
-                        triggerEmote(quip.mood, 1600);
+                        setEmotion(quip.mood, 2000);
                     }
                     break;
                 }
@@ -621,26 +669,36 @@
                 const ny = Math.max(-1, Math.min(1, dy / 360));
                 targetLookX = nx * 2.2;
                 targetLookY = ny * 1.6;
-                targetLookRot = nx * 5.5;
+                targetLookRot = nx * 5.0;
                 if (!lookRafId) {
                     lookRafId = requestAnimationFrame(stepLookAt);
                 }
             }, { passive: true });
         }
 
-        // Settle initial entrance wave back to idle after 2.8s
-        triggerEmote('wave', 2800);
+        // Start with initial question's mood
+        setEmotion(CLOUD_MESSAGES[cloudIndex]?.mood || 'wave', 0);
 
         launcher.addEventListener('pointerenter', () => {
             isHoveringLauncher = true;
-            triggerEmote('wave', 0);
+            if (!isOpen && !isLoading) setEmotion('excited', 0);
         }, { passive: true });
         launcher.addEventListener('pointerleave', () => {
             isHoveringLauncher = false;
-            triggerEmote('idle', 0);
+            if (!isOpen && !isLoading) {
+                setEmotion(CLOUD_MESSAGES[cloudIndex]?.mood || 'wave', 0);
+            }
         }, { passive: true });
-        launcher.addEventListener('focusin', () => { isHoveringLauncher = true; });
-        launcher.addEventListener('focusout', () => { isHoveringLauncher = false; });
+        launcher.addEventListener('focusin', () => {
+            isHoveringLauncher = true;
+            if (!isOpen && !isLoading) setEmotion('excited', 0);
+        });
+        launcher.addEventListener('focusout', () => {
+            isHoveringLauncher = false;
+            if (!isOpen && !isLoading) {
+                setEmotion(CLOUD_MESSAGES[cloudIndex]?.mood || 'wave', 0);
+            }
+        });
 
         window.setInterval(cycleCloudMessage, 3600);
 
@@ -656,6 +714,9 @@
         input.addEventListener('input', () => {
             resizeTextarea();
             updateCounter();
+            if (isOpen && !isLoading) {
+                setEmotion(input.value.trim().length > 0 ? 'cozy' : 'wave', 0);
+            }
         });
 
         input.addEventListener('keydown', (e) => {
