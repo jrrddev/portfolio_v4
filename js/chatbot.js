@@ -509,7 +509,10 @@
                 if (!opts.silent) playSound('modalOpen');
                 setEmotion(isLoading ? 'thinking' : 'excited', isLoading ? 0 : 1500);
                 scrollToBottom();
-                setTimeout(() => input.focus(), 80);
+                const isMobileOrTouch = window.matchMedia('(pointer: coarse), (max-width: 47rem)').matches;
+                if (!isMobileOrTouch) {
+                    setTimeout(() => input.focus(), 80);
+                }
             } else {
                 if (!opts.silent) playSound('modalClose');
                 setEmotion('wave', 0);
